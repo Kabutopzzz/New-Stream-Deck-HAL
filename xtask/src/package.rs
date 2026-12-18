@@ -8,6 +8,9 @@ use anyhow::{bail, Context as _, Result};
 use zip::write::{SimpleFileOptions, ZipWriter};
 
 use crate::manifest::{PLUGIN_NAME, PLUGIN_UUID};
+use crate::profiles::BUNDLE_SUFFIX;
+
+const PACKED_PROFILES: [&str; 2] = ["Mark III", "Skynet"];
 
 // 2026-01-01T00:00:00Z; seconds from here fit a 32-bit version component for decades.
 const EPOCH: Duration = Duration::from_secs(1_767_225_600);
@@ -91,7 +94,7 @@ fn remapped_paths() -> Vec<String> {
         ));
     }
     flags.push(format!(
-        "--remap-path-prefix={}=/stardeck",
+        "--remap-path-prefix={}=/markdeck",
         crate::root().display()
     ));
     flags
@@ -107,6 +110,7 @@ fn build_number() -> Result<u64> {
 fn write_package(bundle: &Path, out: &Path, version: &str) -> Result<()> {
     let mut files = Vec::new();
     collect(bundle, &mut files)?;
+    files.retain(|path| is_packed(path));
     files.sort();
 
     if let Some(parent) = out.parent() {
@@ -139,6 +143,13 @@ fn write_package(bundle: &Path, out: &Path, version: &str) -> Result<()> {
     Ok(())
 }
 
+/// The other decks' profiles stay in the source: installing them would touch every deck attached.
+fn is_packed(path: &Path) -> bool {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    name.strip_suffix(BUNDLE_SUFFIX)
+        .is_none_or(|profile| PACKED_PROFILES.contains(&profile))
+}
+
 fn collect(dir: &Path, files: &mut Vec<PathBuf>) -> Result<()> {
     for entry in std::fs::read_dir(dir).with_context(|| format!("reading {}", dir.display()))? {
         let path = entry?.path();
@@ -157,6 +168,13 @@ fn stamp(manifest: &Path, version: &str) -> Result<Vec<u8>> {
     let mut json: serde_json::Value =
         serde_json::from_str(&text).with_context(|| format!("parsing {}", manifest.display()))?;
     json["Version"] = serde_json::Value::String(version.to_owned());
+    if let Some(profiles) = json["Profiles"].as_array_mut() {
+        profiles.retain(|profile| {
+            profile["Name"]
+                .as_str()
+                .is_some_and(|name| is_packed(Path::new(&format!("{name}{BUNDLE_SUFFIX}"))))
+        });
+    }
     Ok(serde_json::to_vec_pretty(&json)?)
 }
 

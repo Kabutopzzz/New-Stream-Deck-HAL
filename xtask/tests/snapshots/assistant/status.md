@@ -1,4 +1,4 @@
-The Game key: the StarDeck emblem coloured by the link to the game and the session (loading, menu, paused, starting), or the client's or server's frame rate.
+The Game key: the Mark Deck emblem coloured by the link to the game and the session (loading, menu, paused, starting), or the client's or server's frame rate.
 
 **Requires**
 

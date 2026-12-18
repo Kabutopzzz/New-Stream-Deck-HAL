@@ -17,7 +17,7 @@ if (!dir) {
   throw new Error('usage: node globals.js <propertyinspector dir>');
 }
 
-const TRIGGER = 'com.cloudimperiumgames.stardeck.trigger';
+const TRIGGER = 'com.kabutopz.markdeck.trigger';
 const PAGES = ['Flight', 'Ship', 'Ship Weapons', 'Ship IFCS', 'On Foot', 'Social', 'Mining', 'Salvage', 'Scanning'];
 
 // [id, setting, "Same as" label or '', default], as pi.html declares each page row.
@@ -51,22 +51,22 @@ const DEFAULTS = {
   profile_manual: 'stay',
   profile_manual_return: 30,
   profile_decks_off: [],
-  profile_on_launch: true,
+  profile_on_launch: false,
 };
 
 const THEME = {
-  theme_accent: '#3d9df2',
-  theme_mode: '#9b7cf2',
-  theme_danger: '#ff4136',
+  theme_accent: '#a45cff',
+  theme_mode: '#d46bff',
+  theme_danger: '#ff3348',
   theme_caution: '#d9a441',
   theme_active: '#ffd01c',
-  theme_ready: '#4cd96a',
-  theme_charge: '#2fc4a8',
-  theme_label: '#8fb3d9',
-  theme_value: '#eaf4ff',
-  theme_track: '#16263a',
-  theme_face: '#0a1220',
-  theme_absent: '#4f6378',
+  theme_ready: '#3ddc6b',
+  theme_charge: '#3fe0a0',
+  theme_label: '#c9b0f5',
+  theme_value: '#f6efff',
+  theme_track: '#351c5e',
+  theme_face: '#120820',
+  theme_absent: '#7c6a98',
 };
 
 function optionOf(value) {
@@ -124,14 +124,14 @@ function buildDocument() {
   const launch = element('input', 'global-profile-on-launch', {
     'data-global': 'profile_on_launch',
     'data-type': 'bool',
-    'data-default': 'true',
+    'data-default': 'false',
   });
   launch.type = 'checkbox';
   panel.appendChild(launch);
   const fromGame = element('input', 'global-passphrase-from-game', {
     'data-global': 'passphrase_from_game',
     'data-type': 'bool',
-    'data-default': 'true',
+    'data-default': 'false',
   });
   fromGame.type = 'checkbox';
   panel.appendChild(fromGame);
@@ -448,12 +448,12 @@ tests['the source hint names the channel']= function () {
   assert.strictEqual(hint.hidden, true);
 };
 
-tests['the launch checkbox saves a boolean and defaults on']= function () {
+tests['the launch checkbox saves a boolean and defaults off']= function () {
   const pi = open({});
-  assert.strictEqual(pi.get('global-profile-on-launch').checked, true);
-  pi.get('global-profile-on-launch').checked = false;
+  assert.strictEqual(pi.get('global-profile-on-launch').checked, false);
+  pi.get('global-profile-on-launch').checked = true;
   pi.get('global-profile-on-launch').dispatch('change');
-  assert.strictEqual(pi.saved().profile_on_launch, false);
+  assert.strictEqual(pi.saved().profile_on_launch, true);
 };
 
 let failures = 0;

@@ -14,6 +14,7 @@ use crate::folder_art;
 use crate::generate::Output;
 use crate::manifest::{self, PLUGIN_UUID};
 use crate::presets::{self, Kind, Preset};
+use crate::sound_art::{self, Sound};
 
 pub use crate::decks::PROFILES_DIR;
 
@@ -186,6 +187,12 @@ const INHERIT: StateEntry = StateEntry {
 
 const OPEN_CHILD: &str = "com.elgato.streamdeck.profile.openchild";
 const BACK_TO_PARENT: &str = "com.elgato.streamdeck.profile.backtoparent";
+const SOUNDBOARD: &str = "com.elgato.streamdeck.soundboard";
+const PLAY_AUDIO: &str = "com.elgato.streamdeck.soundboard.playaudio";
+/// Stands for the installed plugin's folder; the install step puts the real path in its place.
+pub const PLUGIN_FOLDER: &str = "%MARKDECK%";
+/// Stands for the sound device the install step picks.
+pub const AUDIO_OUTPUT: &str = "%MARKDECK_OUTPUT%";
 
 pub struct Bundles {
     pub files: Vec<Output>,
@@ -369,6 +376,18 @@ impl Bundle {
             if key.kind == Some(KeyKind::Folder) {
                 self.folder_art(deck, page_id, key)?;
             }
+            if let Some(sound) = key.sound.as_deref() {
+                let sound = Sound::parse(sound)?;
+                self.images.push((
+                    format!(
+                        "{}/Profiles/{}/{}",
+                        self.prefix,
+                        page_directory(page_id),
+                        sound.image()
+                    ),
+                    sound_art::render(&crate::root(), sound)?,
+                ));
+            }
             self.keys += 1;
         }
 
@@ -402,6 +421,9 @@ impl Bundle {
         catalog: &Catalog,
     ) -> Result<ActionEntry> {
         let (id, (mut settings, states)) = if let Some(kind) = key.kind {
+            if kind == KeyKind::Sound {
+                return self.plays_sound(page_id, at, key);
+            }
             let Some(id) = kind.action() else {
                 return self.opens_folder(deck, page_id, at, key);
             };
@@ -482,7 +504,9 @@ impl Bundle {
                 only(key, &["target", "also", "label"])?;
                 Ok((page_settings(deck, key)?, inherited(id)?))
             }
-            KeyKind::Folder => bail!("the folder key at {} is not a plugin action", key.at),
+            KeyKind::Folder | KeyKind::Sound => {
+                bail!("the key at {} is not a plugin action", key.at)
+            }
         }
     }
 
@@ -586,6 +610,38 @@ impl Bundle {
                 )
             })?;
         Ok(self.folder_key(page_id, at, folder))
+    }
+
+    fn plays_sound(&self, page_id: &str, at: (u32, u32), key: &Key) -> Result<ActionEntry> {
+        only(key, &["sound"])?;
+        let name = key
+            .sound
+            .as_deref()
+            .with_context(|| format!("the sound key at {} names no `sound`", key.at))?;
+        let sound = Sound::parse(name)?;
+        Ok(ActionEntry {
+            action_id: derived_uuid(&[&self.profile, page_id, &key_of(at), PLAY_AUDIO]),
+            uuid: PLAY_AUDIO.to_owned(),
+            plugin: Some(elgato_ref("Soundboard", SOUNDBOARD)),
+            name: "Play Audio".to_owned(),
+            settings: serde_json::json!({
+                "actionType": sound.action_type(),
+                "fadeLen": 1,
+                "fadeType": 2,
+                "outputType": AUDIO_OUTPUT,
+                "path": format!("{PLUGIN_FOLDER}\\sounds\\{}", sound.file()),
+                "volume": 10,
+            }),
+            state: 0,
+            states: vec![StateEntry {
+                title: None,
+                image: Some(sound.image()),
+                show_title: Some(false),
+            }],
+            auto_exit: None,
+            linked_title: Some(false),
+            resources: None,
+        })
     }
 
     fn folder_art(&mut self, deck: &Deck, page_id: &str, key: &Key) -> Result<()> {
@@ -793,6 +849,7 @@ fn only(key: &Key, allowed: &[&str]) -> Result<()> {
         ("target", key.target.is_some()),
         ("also", !key.also.is_empty()),
         ("label", key.label.is_some()),
+        ("sound", key.sound.is_some()),
     ];
     for (name, set) in present {
         if set && !allowed.contains(&name) {

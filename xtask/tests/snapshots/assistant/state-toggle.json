@@ -146,7 +146,7 @@
     },
     "on_color": {
       "title": "On colour",
-      "description": "Colour for the on state. Unset is role:accent, or role:ready with the switch style. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
+      "description": "Colour for the on state. Unset is role:ready. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
       "type": "string",
       "anyOf": [
         {
@@ -172,7 +172,7 @@
     },
     "off_color": {
       "title": "Off colour",
-      "description": "Colour for the off state. Unset is #2c3e55, a dark grey-blue. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
+      "description": "Colour for the off state. Unset is #e0243f, red. A theme role or a #rrggbb hex value; the player's theme can change what a role looks like. By default role:accent is blue, role:mode is purple, role:danger is red, role:caution is amber, role:active is yellow, role:ready is green, role:charge is teal, role:label is pale blue, role:value is white, role:track is dark blue, role:face is near black, role:absent is grey.",
       "type": "string",
       "anyOf": [
         {

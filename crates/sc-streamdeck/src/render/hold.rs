@@ -107,7 +107,7 @@ mod tests {
 
     use crate::style::Rgb;
 
-    const BASE_FILL: &str = "#0a1220";
+    const BASE_FILL: &str = "#120820";
 
     #[test]
     fn the_overlay_follows_the_theme() {

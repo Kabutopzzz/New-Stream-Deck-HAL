@@ -6,6 +6,7 @@ use serde_json::Value;
 
 use crate::keys::annunciator::keys as ann_keys;
 use crate::keys::boost::{keys as boost_keys, BoostStyle};
+use crate::keys::copilot::keys as copilot_keys;
 use crate::keys::flight::keys as flight_keys;
 use crate::keys::game::key::{effect_keys as status_keys, keys as game_key_keys};
 use crate::keys::game::keys as game_keys;
@@ -71,9 +72,11 @@ pub const PROFILE_MANUAL: &str = "profile_manual";
 pub const PROFILE_MANUAL_RETURN: &str = "profile_manual_return";
 pub const PROFILE_DECKS_OFF: &str = "profile_decks_off";
 pub const PROFILE_ON_LAUNCH: &str = "profile_on_launch";
-/// Device ids whose StarDeck profile the app is known to hold.
+/// Device ids whose Mark Deck profile the app is known to hold.
 pub const INSTALLED_DECKS: &str = "installed_decks";
 pub const PASSPHRASE_FROM_GAME: &str = "passphrase_from_game";
+/// Whether HAL may speak at all; its voice switch flips it.
+pub const HAL_VOICE: &str = "hal_voice";
 
 pub const TERRAIN_CAUTION: &str = "terrain_caution";
 pub const TERRAIN_WARNING: &str = "terrain_warning";
@@ -244,6 +247,7 @@ pub struct GlobalSettings {
     pub terrain: TerrainConfig,
     pub profile_on_launch: bool,
     pub passphrase_from_game: bool,
+    pub hal_voice: bool,
     pub installed_decks: std::collections::BTreeSet<String>,
 }
 
@@ -264,8 +268,9 @@ impl Default for GlobalSettings {
             key_intro: crate::render::intro::IntroConfig::default(),
             theme: crate::style::Theme::default(),
             terrain: TerrainConfig::default(),
-            profile_on_launch: true,
+            profile_on_launch: false,
             passphrase_from_game: true,
+            hal_voice: true,
             installed_decks: std::collections::BTreeSet::new(),
         }
     }
@@ -318,6 +323,7 @@ impl GlobalSettings {
         for (key, flag) in [
             (PROFILE_ON_LAUNCH, &mut parsed.profile_on_launch),
             (PASSPHRASE_FROM_GAME, &mut parsed.passphrase_from_game),
+            (HAL_VOICE, &mut parsed.hal_voice),
         ] {
             if let Some(value) = object.get(key) {
                 match value.as_bool() {
@@ -1364,6 +1370,20 @@ pub const ACTION_SETTINGS: &[ActionSettings] = &[
         ],
     },
     ActionSettings {
+        action: crate::keys::COPILOT,
+        keys: &[
+            look_setting!(copilot_look_of, copilot_keys::SHOW, r#""voice""#),
+            look_setting!(copilot_look_of, copilot_keys::CALLOUTS, "false"),
+            look_setting!(copilot_look_of, copilot_keys::COLOR, r##""#00ff00""##),
+            look_setting!(press_effect_of, trigger_keys::PRESS_EFFECT, r#""none""#),
+            drawn_face!(BACKGROUND, r#""imgs/bg/hangar.png""#),
+            drawn_face!(BG_OPACITY, "40"),
+            drawn_face!(BG_COLOR, r##""#123456""##),
+            drawn_face!(DEAD_TINT, "false"),
+            drawn_face!(SEE_THROUGH, "true"),
+        ],
+    },
+    ActionSettings {
         action: crate::keys::PILOT,
         keys: &[
             look_setting!(pilot_press_of, pilot_keys::PRESS, r#""v_lights""#),
@@ -1549,7 +1569,7 @@ pub const GLOBAL_SETTINGS: &[GlobalKey] = &[
     global!(PROFILE_MANUAL, r#""hold""#, true),
     global!(PROFILE_MANUAL_RETURN, "60", true),
     global!(PROFILE_DECKS_OFF, r#"["DEVICE0"]"#, true),
-    global!(PROFILE_ON_LAUNCH, "false", true),
+    global!(PROFILE_ON_LAUNCH, "true", true),
     global!(PASSPHRASE_FROM_GAME, "false", true),
     global!(INSTALLED_DECKS, r#"["DEVICE0"]"#, false),
     global!(TERRAIN_CAUTION, "900", true),
@@ -1592,6 +1612,14 @@ type GaugeLook = (
 
 fn pilot_look_of(settings: &Value) -> crate::keys::pilot::PilotStyle {
     crate::keys::pilot::PilotStyle::from_settings(settings)
+}
+
+fn copilot_look_of(settings: &Value) -> (bool, bool, crate::style::Rgb) {
+    (
+        crate::keys::copilot::is_voice_switch(settings),
+        crate::keys::copilot::callouts(settings),
+        crate::keys::copilot::colour_of(settings),
+    )
 }
 
 fn pilot_press_of(settings: &Value) -> Option<String> {
@@ -1902,7 +1930,7 @@ mod tests {
         let (settings, complaints) = GlobalSettings::parse(&json!({ "theme_mode": "purple" }));
         assert_eq!(
             settings.theme.get(crate::style::Role::Mode),
-            crate::style::Rgb(0x9b, 0x7c, 0xf2)
+            crate::style::Theme::default().get(crate::style::Role::Mode)
         );
         assert_eq!(complaints.len(), 1, "{complaints:?}");
     }
@@ -1926,24 +1954,24 @@ mod tests {
     }
 
     #[test]
-    fn the_launch_settings_default_on() {
+    fn the_launch_settings_have_their_defaults() {
         let defaults = GlobalSettings::default();
-        assert!(defaults.profile_on_launch);
+        assert!(!defaults.profile_on_launch);
         assert!(defaults.passphrase_from_game);
         assert!(defaults.installed_decks.is_empty());
 
         let (settings, complaints) = GlobalSettings::parse(&json!({
-            PROFILE_ON_LAUNCH: false,
+            PROFILE_ON_LAUNCH: true,
             PASSPHRASE_FROM_GAME: false,
         }));
         assert!(complaints.is_empty(), "{complaints:?}");
-        assert!(!settings.profile_on_launch);
+        assert!(settings.profile_on_launch);
         assert!(!settings.passphrase_from_game);
 
         for key in [PROFILE_ON_LAUNCH, PASSPHRASE_FROM_GAME] {
             let (settings, complaints) = GlobalSettings::parse(&json!({ key: "no" }));
             assert!(
-                settings.profile_on_launch && settings.passphrase_from_game,
+                !settings.profile_on_launch && settings.passphrase_from_game,
                 "{key}"
             );
             assert_eq!(complaints.len(), 1, "{key}: {complaints:?}");

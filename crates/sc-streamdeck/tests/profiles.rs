@@ -58,6 +58,13 @@ fn on_foot() -> TelemetryStreamResponse {
     )
 }
 
+/// A key of the profile itself: the plugin only turns the pages of a deck that shows it.
+fn placed_on_the_last_page() -> Value {
+    let (profile, page) = page_target(DeviceType(DEVICE_TYPE_PLUS), "Scanning")
+        .expect("the Stream Deck + has a Scanning page");
+    json!({ "sd_profile": profile, "sd_page": page })
+}
+
 async fn game_holding(frames: Vec<TelemetryStreamResponse>) -> MockServer {
     MockServer::builder()
         .actions([("v_lights", "lights_controller")])
@@ -104,7 +111,8 @@ async fn a_fresh_install_never_switches_a_profile() {
     let mut app = FakeApp::start_with_devices(&[(DEVICE_A, DEVICE_TYPE_PLUS)]).await;
     app.send_global_settings_json(settings(&game.addr().to_string(), false))
         .await;
-    app.will_appear(STATUS, KEY, json!({})).await;
+    app.will_appear(STATUS, KEY, placed_on_the_last_page())
+        .await;
 
     let seen = app.collect_for(SETTLE).await;
     assert!(
@@ -126,7 +134,8 @@ async fn an_opted_in_session_switches_the_deck_once_and_leaves_the_rest_alone() 
     .await;
     app.send_global_settings_json(settings(&game.addr().to_string(), true))
         .await;
-    app.will_appear(STATUS, KEY, json!({})).await;
+    app.will_appear(STATUS, KEY, placed_on_the_last_page())
+        .await;
 
     let seen = app.collect_for(SETTLE).await;
 
@@ -156,7 +165,8 @@ async fn a_steady_context_is_not_re_sent_on_every_tick() {
     let mut app = FakeApp::start_with_devices(&[(DEVICE_A, DEVICE_TYPE_PLUS)]).await;
     app.send_global_settings_json(settings(&game.addr().to_string(), true))
         .await;
-    app.will_appear(STATUS, KEY, json!({})).await;
+    app.will_appear(STATUS, KEY, placed_on_the_last_page())
+        .await;
 
     let mut seen = app.collect_for(SETTLE).await;
     seen.extend(app.collect_for(Duration::from_millis(1500)).await);
@@ -176,7 +186,8 @@ async fn a_deck_attached_by_event_switches_and_a_detached_one_does_not() {
     app.device_did_connect(DEVICE_A, DEVICE_TYPE_PLUS).await;
     app.device_did_connect(DEVICE_B, DEVICE_TYPE_PLUS).await;
     app.device_did_disconnect(DEVICE_B).await;
-    app.will_appear(STATUS, KEY, json!({})).await;
+    app.will_appear(STATUS, KEY, placed_on_the_last_page())
+        .await;
 
     let seen = app.collect_for(SETTLE).await;
     assert_eq!(switches(&seen), vec![plus_on("Flight")]);
@@ -201,7 +212,8 @@ async fn walking_to_a_pilot_seat_switches_twice_in_order() {
     let mut app = FakeApp::start_with_devices(&[(DEVICE_A, DEVICE_TYPE_PLUS)]).await;
     app.send_global_settings_json(settings(&game.addr().to_string(), true))
         .await;
-    app.will_appear(STATUS, KEY, json!({})).await;
+    app.will_appear(STATUS, KEY, placed_on_the_last_page())
+        .await;
 
     let seen = app.collect_for(Duration::from_millis(4000)).await;
     assert_eq!(switches(&seen), vec![plus_on("On Foot"), plus_on("Flight")]);
@@ -215,7 +227,8 @@ async fn a_mining_seat_opens_the_mining_page() {
     let mut app = FakeApp::start_with_devices(&[(DEVICE_A, DEVICE_TYPE_PLUS)]).await;
     app.send_global_settings_json(settings(&game.addr().to_string(), true))
         .await;
-    app.will_appear(STATUS, KEY, json!({})).await;
+    app.will_appear(STATUS, KEY, placed_on_the_last_page())
+        .await;
 
     let seen = app.collect_for(SETTLE).await;
     assert_eq!(switches(&seen), vec![plus_on("Mining")]);
@@ -230,7 +243,8 @@ async fn demo_data_never_moves_a_deck() {
     let mut global = settings(&game.addr().to_string(), true);
     global["demo_mode"] = json!("deaths");
     app.send_global_settings_json(global).await;
-    app.will_appear(STATUS, KEY, json!({})).await;
+    app.will_appear(STATUS, KEY, placed_on_the_last_page())
+        .await;
 
     let seen = app.collect_for(SETTLE).await;
     assert_eq!(
@@ -249,7 +263,8 @@ async fn a_page_the_deck_lacks_is_logged_once_and_moves_nothing() {
     let mut global = settings(&game.addr().to_string(), true);
     global["profile_flight_page"] = json!("Ship");
     app.send_global_settings_json(global).await;
-    app.will_appear(STATUS, KEY, json!({})).await;
+    app.will_appear(STATUS, KEY, placed_on_the_last_page())
+        .await;
 
     let seen = app.collect_for(SETTLE).await;
     assert!(switches(&seen).is_empty(), "{:?}", switches(&seen));
@@ -272,7 +287,8 @@ async fn an_opted_out_deck_is_never_switched() {
     let mut global = settings(&game.addr().to_string(), true);
     global["profile_decks_off"] = json!([DEVICE_B]);
     app.send_global_settings_json(global).await;
-    app.will_appear(STATUS, KEY, json!({})).await;
+    app.will_appear(STATUS, KEY, placed_on_the_last_page())
+        .await;
 
     let seen = app.collect_for(SETTLE).await;
     assert_eq!(switches(&seen), vec![plus_on("Flight")]);
@@ -307,7 +323,8 @@ async fn an_unreachable_game_answers_with_the_setup_hint() {
     let mut app = FakeApp::start().await;
     app.send_global_settings_json(settings("127.0.0.1:1", false))
         .await;
-    app.will_appear(STATUS, KEY, json!({})).await;
+    app.will_appear(STATUS, KEY, placed_on_the_last_page())
+        .await;
 
     app.wait_for(|command| {
         log_line(command).is_some_and(|line| line.contains("server.game.telemetry.enabled = 1"))

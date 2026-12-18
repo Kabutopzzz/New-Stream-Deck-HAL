@@ -2,6 +2,7 @@
 
 pub mod annunciator;
 pub mod boost;
+pub mod copilot;
 pub mod encoder;
 pub mod flight;
 pub mod game;
@@ -9,6 +10,7 @@ pub mod gauge;
 pub mod instruments;
 pub mod master_mode;
 pub mod mission;
+pub mod narrator;
 pub mod navigation;
 pub mod operator_mode;
 pub mod page_nav;
@@ -46,6 +48,7 @@ pub const ENCODER_GAME: &str = concat!(plugin_uuid!(), ".encoder-game");
 pub const SHIP_STATUS: &str = concat!(plugin_uuid!(), ".ship-status");
 pub const ENCODER_SHIP: &str = concat!(plugin_uuid!(), ".encoder-ship");
 pub const NAVIGATION: &str = concat!(plugin_uuid!(), ".navigation");
+pub const COPILOT: &str = concat!(plugin_uuid!(), ".copilot");
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ActionKind {
@@ -71,6 +74,7 @@ pub enum ActionKind {
     ShipStatus,
     EncoderShip,
     Navigation,
+    Copilot,
     Other(String),
 }
 
@@ -104,6 +108,7 @@ impl ActionKind {
             Some("ship-status") => ActionKind::ShipStatus,
             Some("encoder-ship") => ActionKind::EncoderShip,
             Some("navigation") => ActionKind::Navigation,
+            Some("copilot") => ActionKind::Copilot,
             _ => ActionKind::Other(uuid.to_owned()),
         }
     }
@@ -132,6 +137,7 @@ impl ActionKind {
             ActionKind::ShipStatus => "ship-status",
             ActionKind::EncoderShip => "encoder-ship",
             ActionKind::Navigation => "navigation",
+            ActionKind::Copilot => "copilot",
             ActionKind::Other(uuid) => uuid,
         }
     }
@@ -173,112 +179,101 @@ mod tests {
     fn every_declared_action_uuid_maps_to_a_kind() {
         let expected = [
             (
-                "com.cloudimperiumgames.stardeck.trigger",
+                "com.kabutopz.markdeck.trigger",
                 ActionKind::Trigger,
                 TRIGGER,
             ),
             (
-                "com.cloudimperiumgames.stardeck.state-toggle",
+                "com.kabutopz.markdeck.state-toggle",
                 ActionKind::StateToggle,
                 STATE_TOGGLE,
             ),
+            ("com.kabutopz.markdeck.gauge", ActionKind::Gauge, GAUGE),
             (
-                "com.cloudimperiumgames.stardeck.gauge",
-                ActionKind::Gauge,
-                GAUGE,
-            ),
-            (
-                "com.cloudimperiumgames.stardeck.annunciator",
+                "com.kabutopz.markdeck.annunciator",
                 ActionKind::Annunciator,
                 ANNUNCIATOR,
             ),
+            ("com.kabutopz.markdeck.status", ActionKind::Status, STATUS),
             (
-                "com.cloudimperiumgames.stardeck.status",
-                ActionKind::Status,
-                STATUS,
-            ),
-            (
-                "com.cloudimperiumgames.stardeck.encoder-master-mode",
+                "com.kabutopz.markdeck.encoder-master-mode",
                 ActionKind::EncoderMasterMode,
                 ENCODER_MASTER_MODE,
             ),
             (
-                "com.cloudimperiumgames.stardeck.encoder-instruments",
+                "com.kabutopz.markdeck.encoder-instruments",
                 ActionKind::EncoderInstruments,
                 ENCODER_INSTRUMENTS,
             ),
             (
-                "com.cloudimperiumgames.stardeck.encoder-navigation",
+                "com.kabutopz.markdeck.encoder-navigation",
                 ActionKind::EncoderNavigation,
                 ENCODER_NAVIGATION,
             ),
+            ("com.kabutopz.markdeck.boost", ActionKind::Boost, BOOST),
             (
-                "com.cloudimperiumgames.stardeck.boost",
-                ActionKind::Boost,
-                BOOST,
-            ),
-            (
-                "com.cloudimperiumgames.stardeck.master-mode",
+                "com.kabutopz.markdeck.master-mode",
                 ActionKind::MasterMode,
                 MASTER_MODE,
             ),
             (
-                "com.cloudimperiumgames.stardeck.operator-mode",
+                "com.kabutopz.markdeck.operator-mode",
                 ActionKind::OperatorMode,
                 OPERATOR_MODE,
             ),
             (
-                "com.cloudimperiumgames.stardeck.quantum-drive",
+                "com.kabutopz.markdeck.quantum-drive",
                 ActionKind::QuantumDrive,
                 QUANTUM_DRIVE,
             ),
             (
-                "com.cloudimperiumgames.stardeck.page-nav",
+                "com.kabutopz.markdeck.page-nav",
                 ActionKind::PageNav,
                 PAGE_NAV,
             ),
             (
-                "com.cloudimperiumgames.stardeck.mission",
+                "com.kabutopz.markdeck.mission",
                 ActionKind::Mission,
                 MISSION,
             ),
             (
-                "com.cloudimperiumgames.stardeck.encoder-mission",
+                "com.kabutopz.markdeck.encoder-mission",
                 ActionKind::EncoderMission,
                 ENCODER_MISSION,
             ),
             (
-                "com.cloudimperiumgames.stardeck.flight-instrument",
+                "com.kabutopz.markdeck.flight-instrument",
                 ActionKind::FlightInstrument,
                 FLIGHT_INSTRUMENT,
             ),
             (
-                "com.cloudimperiumgames.stardeck.encoder-game",
+                "com.kabutopz.markdeck.encoder-game",
                 ActionKind::EncoderGame,
                 ENCODER_GAME,
             ),
             (
-                "com.cloudimperiumgames.stardeck.ship-status",
+                "com.kabutopz.markdeck.ship-status",
                 ActionKind::ShipStatus,
                 SHIP_STATUS,
             ),
             (
-                "com.cloudimperiumgames.stardeck.encoder-ship",
+                "com.kabutopz.markdeck.encoder-ship",
                 ActionKind::EncoderShip,
                 ENCODER_SHIP,
             ),
             (
-                "com.cloudimperiumgames.stardeck.navigation",
+                "com.kabutopz.markdeck.navigation",
                 ActionKind::Navigation,
                 NAVIGATION,
             ),
             (
-                "com.cloudimperiumgames.stardeck.pilot",
-                ActionKind::Pilot,
-                PILOT,
+                "com.kabutopz.markdeck.copilot",
+                ActionKind::Copilot,
+                COPILOT,
             ),
+            ("com.kabutopz.markdeck.pilot", ActionKind::Pilot, PILOT),
             (
-                "com.cloudimperiumgames.stardeck.encoder-pilot",
+                "com.kabutopz.markdeck.encoder-pilot",
                 ActionKind::EncoderPilot,
                 ENCODER_PILOT,
             ),
@@ -295,25 +290,22 @@ mod tests {
     #[test]
     fn the_app_s_casing_of_a_uuid_does_not_matter() {
         assert_eq!(
-            ActionKind::from_uuid("COM.CloudImperiumGames.StarDeck.gauge"),
+            ActionKind::from_uuid("COM.Kabutopz.MarkDeck.gauge"),
             ActionKind::Gauge
         );
         assert_eq!(
-            ActionKind::from_uuid("com.cloudimperiumgames.stardeck.trigger"),
+            ActionKind::from_uuid("com.kabutopz.markdeck.trigger"),
             ActionKind::Trigger
         );
     }
 
     #[test]
     fn an_unknown_action_uuid_is_kept_verbatim() {
-        let kind = ActionKind::from_uuid("com.cloudimperiumgames.stardeck.something-new");
-        assert_eq!(
-            kind.as_str(),
-            "com.cloudimperiumgames.stardeck.something-new"
-        );
+        let kind = ActionKind::from_uuid("com.kabutopz.markdeck.something-new");
+        assert_eq!(kind.as_str(), "com.kabutopz.markdeck.something-new");
         assert!(!kind.is_implemented());
 
-        let retired = ActionKind::from_uuid("com.cloudimperiumgames.stardeck.game");
+        let retired = ActionKind::from_uuid("com.kabutopz.markdeck.game");
         assert!(
             !retired.is_implemented(),
             "the Game key is the status action now"

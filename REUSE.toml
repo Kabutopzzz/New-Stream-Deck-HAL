@@ -2,13 +2,13 @@ version = 1
 
 # First-party code, configuration and documentation.
 [[annotations]]
-path = ["crates/**", "xtask/**", "deckview/**", "tools/**", "profiles/**", "com.cloudimperiumgames.stardeck.sdPlugin/**", ".cargo/**", "*.toml", "*.md", "*.sh", "Cargo.lock", "NOTICE", ".gitignore", "scripts/**", "THIRD_PARTY_LICENSES.md"]
+path = ["crates/**", "xtask/**", "deckview/**", "tools/**", "profiles/**", "com.kabutopz.markdeck.sdPlugin/**", ".cargo/**", "*.toml", "*.md", "*.sh", "Cargo.lock", "NOTICE", ".gitignore", "scripts/**", "THIRD_PARTY_LICENSES.md"]
 SPDX-FileCopyrightText = "Cloud Imperium Games"
 SPDX-License-Identifier = "LicenseRef-StarCitizen-Developer-Terms"
 
-# Star Citizen UI icons, ship makers' logos and the StarDeck brand art. See tools/sc-icons/LICENSE.md.
+# Star Citizen UI icons, ship makers' logos and the Mark Deck brand art. See tools/sc-icons/LICENSE.md.
 [[annotations]]
-path = ["tools/sc-icons/**", "tools/brand/stardeck_emblem.svg", "com.cloudimperiumgames.stardeck.sdPlugin/imgs/**", "crates/sc-streamdeck/assets/fonts/CIGGEOCON.otf"]
+path = ["tools/sc-icons/**", "com.kabutopz.markdeck.sdPlugin/imgs/**", "crates/sc-streamdeck/assets/fonts/CIGGEOCON.otf"]
 precedence = "override"
 SPDX-FileCopyrightText = "Cloud Imperium Games"
 SPDX-License-Identifier = "LicenseRef-CIG-Assets"

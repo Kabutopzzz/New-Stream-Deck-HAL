@@ -10,6 +10,7 @@ const MAX_DIFF_LINES: usize = 20;
 const PROFILES: &str = "profiles";
 
 const OPEN_CHILD: &str = "com.elgato.streamdeck.profile.openchild";
+const PLAY_AUDIO: &str = "com.elgato.streamdeck.soundboard.playaudio";
 const BACK_TO_PARENT: &str = "com.elgato.streamdeck.profile.backtoparent";
 
 fn snapshot_dir() -> PathBuf {
@@ -170,6 +171,13 @@ fn every_action_a_profile_names_is_one_that_exists() {
     for (name, bundle) in profiles() {
         for (page, entry) in bundle.entries() {
             let uuid = entry["UUID"].as_str().expect("every entry has a UUID");
+            if uuid == PLAY_AUDIO {
+                assert_eq!(
+                    entry["Plugin"]["UUID"].as_str(),
+                    Some("com.elgato.streamdeck.soundboard")
+                );
+                continue;
+            }
             if [OPEN_CHILD, BACK_TO_PARENT].contains(&uuid) {
                 assert_eq!(
                     entry["Plugin"]["UUID"].as_str(),
@@ -306,7 +314,7 @@ fn every_page_is_listed_or_is_the_default_actions_page() {
 }
 
 #[test]
-fn only_a_folder_key_carries_a_state_image_and_its_image_is_packed() {
+fn only_a_folder_or_sound_key_carries_a_state_image_and_its_image_is_packed() {
     let catalog = xtask::catalog::Catalog::load(&xtask::root()).expect("the catalog loads");
     let packed = xtask::profiles::Bundles::load(&xtask::root(), &catalog)
         .expect("the bundles build")
@@ -318,8 +326,8 @@ fn only_a_folder_key_carries_a_state_image_and_its_image_is_packed() {
                 let Some(image) = state.get("Image").and_then(Value::as_str) else {
                     continue;
                 };
-                assert_eq!(
-                    entry["UUID"], OPEN_CHILD,
+                assert!(
+                    entry["UUID"] == OPEN_CHILD || entry["UUID"] == PLAY_AUDIO,
                     "{name} / {page} slot {slot}: a profile image hides everything the plugin draws"
                 );
                 let suffix = format!("/Profiles/{page}/{image}");
@@ -383,7 +391,8 @@ fn every_plugin_placement_carries_its_profile_and_the_index_of_its_page() {
             });
             for controller in controllers {
                 for (position, entry) in actions_of(controller) {
-                    if [OPEN_CHILD, BACK_TO_PARENT].contains(&entry["UUID"].as_str().unwrap_or(""))
+                    if [OPEN_CHILD, BACK_TO_PARENT, PLAY_AUDIO]
+                        .contains(&entry["UUID"].as_str().unwrap_or(""))
                     {
                         continue;
                     }
@@ -437,8 +446,8 @@ fn the_virtual_bundle_is_the_galleon_s_keys_without_dial_slots() {
         }
         keys
     };
-    assert_eq!(keys("StarDeck Virtual"), keys("StarDeck Galleon"));
-    for page in bundles["StarDeck Virtual"].pages.values() {
+    assert_eq!(keys("Mark III Virtual"), keys("Mark III Galleon"));
+    for page in bundles["Mark III Virtual"].pages.values() {
         assert!(
             page["Controllers"]
                 .as_array()

@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -166,7 +165,7 @@ fn generate_actions(actions: &Actions) -> Result<String, String> {
 }
 
 // Page names in bundle order; must equal xtask's page order, which a seam test holds.
-const PAGE_ORDER: [&str; 9] = [
+const PAGE_ORDER: [&str; 10] = [
     "Flight",
     "Ship",
     "Ship Weapons",
@@ -176,6 +175,7 @@ const PAGE_ORDER: [&str; 9] = [
     "Mining",
     "Salvage",
     "Scanning",
+    "Favorites",
 ];
 
 #[derive(Deserialize)]
@@ -227,17 +227,7 @@ fn switched_type(row: &DeviceRow) -> Result<u32, String> {
 }
 
 fn deck_profiles(manifest_dir: &Path, profiles: &Profiles) -> Result<Vec<Deck>, String> {
-    let mut types = BTreeMap::new();
-    for row in &profiles.device {
-        let device_type = switched_type(row)?;
-        if let Some(first) = types.insert(device_type, row.id.as_str()) {
-            return Err(format!(
-                "profiles.toml switches `{first}` and `{}` on the same device type {device_type}",
-                row.id
-            ));
-        }
-    }
-
+    // Two rows may share a device type: the deck shows whichever profile the player opened.
     let mut decks: Vec<Deck> = Vec::new();
     for row in profiles.device.iter().filter(|row| row.twin_of.is_none()) {
         let relative = format!("../../profiles/{}.toml", row.id);

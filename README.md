@@ -1,19 +1,38 @@
-# StarDeck
+# Mark Deck: Mark III and Skynet
 
-StarDeck is an Elgato Stream Deck plugin for Star Citizen. Its keys show live values from the
-running game, such as speed, altitude, fuel, shields and your CrimeStat. A key press sends an action
-back to the game. On a Stream Deck + or + XL, the dials and the touch strip show flight
-instruments, your ship, navigation and missions.
+An unofficial, free Stream Deck plugin for Star Citizen, with two profiles for a 15-key Stream Deck:
 
-StarDeck connects only to the game on your own PC. It uses no server and no account, and it sends
-no data off your PC.
+- **Mark III**: the whole classic layout under a purple glass overlay.
+- **Skynet**: the most useful readings on one flying page, plus HAL, a co-pilot that watches trends,
+  warns before something runs out and speaks a briefing when its key is pressed.
 
-StarDeck is a native program written in Rust, and it is light on your PC. One small process drives
-every Stream Deck attached to your PC at the same time, each deck with its own profile and pages. It
-uses little memory and processor time, and it needs no Node.js or other runtime.
+This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space
+Industries or Cloud Imperium Games.
 
-This is the source repository for the plugin. To use StarDeck, download and install it from the
-Elgato Marketplace.
+It is a fork of [sc-stardeck-plugin](https://github.com/cig-oss/sc-stardeck-plugin) 1.0.1 by Cloud
+Imperium Games, under the Star Citizen Developer Terms and Licence in [LICENSE](LICENSE): free and
+non-commercial, for Star Citizen only. Telemetry never leaves this PC, and nothing here plays the
+game: an action is sent only when the player presses a key.
+
+## What differs from the original
+
+- New name, identifier, emblem and colours: purple, with green for on and red for off or danger.
+- The overlay drawn under every key (`render/backdrop.rs`).
+- Two profiles can share one deck. The plugin turns the pages of the one that is open, never takes a
+  deck from another profile, and returns once if another plugin takes the deck away as the game
+  changes (`profiles.rs`).
+- HAL, the co-pilot key (`keys/copilot.rs`, `voice.rs`). It is a small local predictor, not a language
+  model, and speaks with the offline Windows voice. What is worth saying aloud is decided in
+  `keys/narrator.rs`: hits, real danger, and the air when you leave the ship. The **HAL voice** key on
+  the Scanning page turns the voice on and off.
+- A desktop program (`desktop/`): the same readings and actions on tiles of any size, in windows for a
+  second monitor or a touchscreen. Build it with `cargo build --release` in that folder; run the
+  result with `--install` to copy it to your programs and make shortcuts. It keeps its layout in
+  `%APPDATA%\Mark Deck`, talks only to the game's local service, and sends an action only when a tile
+  is pressed.
+- Sound keys in profiles, through the Stream Deck app's own Soundboard. The two sound files are not in
+  this repository: put your own in `com.kabutopz.markdeck.sdPlugin/sounds/` before you build.
+- The profile does not open by itself when the game starts; a setting turns that on.
 
 ## Requirements
 
@@ -29,9 +48,9 @@ server.game.telemetry.enabled = 1
 server.game.telemetry.trigger.actions.enabled = 1
 ```
 
-The second line lets key presses send actions to the game. StarDeck also needs the telemetry
-passphrase. By default, StarDeck reads it from your game profile. To enter it yourself, copy it in
-the game from **Options > Comms**, and paste it under **Global Plugin Settings** on any StarDeck
+The second line lets key presses send actions to the game. Mark Deck also needs the telemetry
+passphrase. By default, Mark Deck reads it from your game profile. To enter it yourself, copy it in
+the game from **Options > Comms**, and paste it under **Global Plugin Settings** on any Mark Deck
 key.
 
 ## What the keys do
@@ -49,7 +68,7 @@ key.
 | Pilot | Shows your CrimeStat and your name. |
 | Mission | Shows the tracked contract: objectives done and time left. |
 | Navigation | Shows where you are, from the planet down to the place. |
-| Profile Navigation | Changes pages in a StarDeck profile. |
+| Profile Navigation | Changes pages in a Mark Deck profile. |
 | Game | Shows the connection and the game state, or the frame rate. |
 
 Stream Deck + dials: Flight Instruments, Ship, Navigation, Mission, Pilot, Master Mode and Game.
@@ -61,7 +80,7 @@ a press does. A Gauge, Annunciator or Game key can also send a game action or a 
 
 Keys show the state of the game:
 
-- **OFFLINE**: the game isn't running or StarDeck can't reach it. The keys are greyed.
+- **OFFLINE**: the game isn't running or Mark Deck can't reach it. The keys are greyed.
 - **STALE**: the game sent no fresh data for 5 seconds. The keys hold their last value,
   greyed.
 - **Red tint**: your character is dead. The tint clears when you respawn.
@@ -71,7 +90,7 @@ The Game key's frame rate views need the game's debug statistics
 
 ## Profiles and automatic page switching
 
-StarDeck has one profile for each Stream Deck model, named "StarDeck <model>". The models are
+Mark Deck has one profile for each Stream Deck model, named "Mark Deck <model>". The models are
 Stream Deck +, + XL, XL, MK.2, Mini, Neo, Mobile, Galleon and Virtual Stream Deck. Only the Stream
 Deck + profile is tested on hardware.
 
@@ -79,7 +98,7 @@ The pages are PILOT, SHIP, WEP (ship weapons), IFCS (ship flight control), SELF,
 SALV and SCAN. Only the + XL and XL have WEP and IFCS. The Stream Deck + has PILOT, SELF, MINE,
 SALV and SCAN.
 
-StarDeck changes the page to match what your character is doing:
+Mark Deck changes the page to match what your character is doing:
 
 - In the pilot seat, the deck shows PILOT.
 - In a crew seat, it shows SHIP. In a gunner seat, it shows WEP, or SHIP on a deck without WEP.
@@ -90,15 +109,15 @@ To change these pages, the switch delays or which decks switch, open **Global Pl
 > Profiles**. A page that you open yourself stays open until your situation changes. You can make it
 return after a time, or stay until you turn automatic switching off and on again.
 
-When the game starts, StarDeck connects to it and can open the StarDeck profile on each deck.
+When the game starts, Mark Deck connects to it and can open the Mark Deck profile on each deck.
 
 ## About this repository
 
-StarDeck is written in Rust. The plugin is one native executable that serves every key and dial
+Mark Deck is written in Rust. The plugin is one native executable that serves every key and dial
 on every attached deck. It draws a changed key only, so its memory and processor use stay low as
 you add decks.
 
-This repository holds everything needed to build, test and package StarDeck:
+This repository holds everything needed to build, test and package Mark Deck:
 
 - **The plugin** (`crates/sc-streamdeck/`): the program that the Stream Deck app starts. It draws
   every key and dial, and it sends key presses to the game.
@@ -120,12 +139,12 @@ This repository holds everything needed to build, test and package StarDeck:
   - `deckview/` (`./deckview.sh`): shows a live deck in your browser, driven by the real plugin
     with demo data. No Stream Deck is needed.
   - `crates/sc-telemetry-mock/`: a fake game server for the automated tests.
-- **Art** (`tools/`): the game's UI icons that the keys draw and the StarDeck emblem. `cargo xtask`
+- **Art** (`tools/`): the game's UI icons that the keys draw and the Mark Deck emblem. `cargo xtask`
   draws the key art from them.
 
 ## Build from source
 
-You can build StarDeck on Windows, or on Linux (WSL included). The plugin itself is a Windows
+You can build Mark Deck on Windows, or on Linux (WSL included). The plugin itself is a Windows
 program: on Linux, `cargo-xwin` cross-compiles it. The tests and `deckview` also run natively on
 Linux.
 
@@ -158,11 +177,11 @@ cargo xtask brand-art                   # draws the plugin icon and the Game key
 cargo xtask ann-art                     # draws the annunciator frames
 cargo xtask asset-art                   # draws the action icons
 cargo xtask generate                    # must pass now
-cargo xtask package                     # builds the plugin and writes dist/StarDeck.streamDeckPlugin
+cargo xtask package                     # builds the plugin and writes dist/Mark Deck.streamDeckPlugin
 ```
 
-To install your build, open `dist/StarDeck.streamDeckPlugin`. The Stream Deck app updates an
-installed StarDeck in place.
+To install your build, open `dist/Mark Deck.streamDeckPlugin`. The Stream Deck app updates an
+installed Mark Deck in place.
 
 ### Build again
 
@@ -213,7 +232,7 @@ game for the actions it accepts (`ListTriggerableActions`) and uses that list.
 
 ### Debugging
 
-- **Log:** the Stream Deck app ignores the plugin's console output, so StarDeck writes its log into
+- **Log:** the Stream Deck app ignores the plugin's console output, so Mark Deck writes its log into
   the app's log: `%APPDATA%\Elgato\StreamDeck\logs\StreamDeck.log`.
 - **Log level:** to log more, start the Stream Deck app with the environment variable
   `SC_STREAMDECK_LOG=debug`. From WSL, also set `WSLENV=SC_STREAMDECK_LOG`.
@@ -228,14 +247,14 @@ game for the actions it accepts (`ListTriggerableActions`) and uses that list.
 
 ## Privacy, limits and support
 
-- **Data:** StarDeck reads telemetry from the game's local service on your PC (loopback only).
+- **Data:** Mark Deck reads telemetry from the game's local service on your PC (loopback only).
   It sends a game action only when you press a key or turn a dial. A key that changes on its own
   changes only its picture, and never sends an action. Telemetry stays on your PC and your
-  Stream Deck. StarDeck sends nothing to any server, keeps no history on disk, and never writes
+  Stream Deck. Mark Deck sends nothing to any server, keeps no history on disk, and never writes
   the passphrase to the log.
 - **Settings:** the Stream Deck app stores your key and plugin settings, the passphrase
   included. Remove the plugin in the Stream Deck app to delete them.
-- **Limits:** StarDeck shows only what the game sends, and only while the telemetry service is
+- **Limits:** Mark Deck shows only what the game sends, and only while the telemetry service is
   on. Keyboard shortcut keys work on Windows only. Profiles for decks other than the Stream
   Deck + aren't tested on hardware.
 - **Support:** report problems in the [issue tracker](https://github.com/cig-oss/sc-stardeck-plugin/issues).
@@ -245,27 +264,27 @@ game for the actions it accepts (`ListTriggerableActions`) and uses that list.
 
 ## License
 
-StarDeck is source-available under the Star Citizen Developer Terms and Licence. See
+Mark Deck is source-available under the Star Citizen Developer Terms and Licence. See
 [LICENSE](LICENSE). In short:
 
-- You can use, adapt and share StarDeck for free, non-commercial Star Citizen projects only.
+- You can use, adapt and share Mark Deck for free, non-commercial Star Citizen projects only.
 - Sections 4 and 5 of the license apply if your tool connects to the game: player control of
   each action, and player data and security.
 - Mark your fork or community release as unofficial and independent.
 
-This summary isn't the license. Read [LICENSE](LICENSE) before you use StarDeck.
+This summary isn't the license. Read [LICENSE](LICENSE) before you use Mark Deck.
 
-- The Star Citizen icons, the StarDeck brand art and the CIG font are under a separate Cloud
+- The Star Citizen icons, the Mark Deck brand art and the CIG font are under a separate Cloud
   Imperium Games asset license. See [tools/sc-icons/LICENSE.md](tools/sc-icons/LICENSE.md).
 - Third-party fonts and Rust crates keep their own licenses. See [NOTICE](NOTICE) and
   [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-- Star Citizen and StarDeck are trademarks of Cloud Imperium Games. Forks must use a different
+- Star Citizen and Mark Deck are trademarks of Cloud Imperium Games. Forks must use a different
   name. See [TRADEMARKS.md](TRADEMARKS.md).
 - To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Set up keys with an AI app
 
-On Stream Deck 8, an AI app can add and configure StarDeck keys for you. Ask in plain words, for
+On Stream Deck 8, an AI app can add and configure Mark Deck keys for you. Ask in plain words, for
 example "Add a gauge that shows my shield level as a ring" or "Add a red landing gear switch".
 
 Connect the AI app to the Stream Deck MCP server,
@@ -275,7 +294,7 @@ Connect the AI app to the Stream Deck MCP server,
 claude mcp add streamdeck -- "C:\Program Files\Elgato\StreamDeck\streamdeck-mcp.exe"
 ```
 
-The **Ideas** list in Elgato's Assistant shows only Elgato's own recipes, so StarDeck isn't in that
+The **Ideas** list in Elgato's Assistant shows only Elgato's own recipes, so Mark Deck isn't in that
 list.
 
 The AI app can set what each key shows and its common looks: label, colour, background,

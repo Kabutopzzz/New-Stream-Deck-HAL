@@ -71,7 +71,7 @@ pub struct Plate<'a> {
     /// Names for the up and down positions, drawn beside a lever or inside a rocker's cells.
     pub positions: Option<(&'a str, &'a str)>,
     pub position: Position,
-    /// The lit colour: on, or moving while it travels.
+    /// The lit colour: green when on, red when off, or the moving colour while it travels.
     pub lit: Rgb,
     /// How bright a moving control's light is in this frame, 0..1; it pulses while it travels.
     pub intensity: f32,
@@ -84,14 +84,13 @@ pub struct Plate<'a> {
 
 const LEFT: f32 = 12.0;
 const RIGHT: f32 = 132.0;
-const DARK: Rgb = Rgb(0x14, 0x1d, 0x2a);
-const RIM: Rgb = Rgb(0x3a, 0x4a, 0x5e);
+const DARK: Rgb = Rgb(0x1c, 0x11, 0x30);
+const RIM: Rgb = Rgb(0x5a, 0x3d, 0x8a);
 
 impl Plate<'_> {
     fn glow(&self) -> Option<Rgb> {
         match self.position {
-            Position::On => Some(self.lit),
-            Position::Moving(_) => Some(self.lit),
+            Position::On | Position::Off | Position::Moving(_) => Some(self.lit),
             _ => None,
         }
     }
@@ -299,7 +298,7 @@ fn slide(svg: &mut Svg, plate: &Plate<'_>, top: f32) {
         98.0
     };
     let (track, edge) = match plate.position {
-        Position::On => (plate.lit.mix(DARK, 0.55), plate.lit),
+        Position::On | Position::Off => (plate.lit.mix(DARK, 0.55), plate.lit),
         _ => (DARK, RIM),
     };
     let dash = if plate.dim() {
@@ -523,8 +522,8 @@ fn indicator(svg: &mut Svg, plate: &Plate<'_>, top: f32) {
     );
 }
 
-const METAL: Rgb = Rgb(0xc9, 0xd3, 0xde);
-const SHADE: Rgb = Rgb(0x5a, 0x66, 0x74);
+const METAL: Rgb = Rgb(0xd8, 0xcc, 0xec);
+const SHADE: Rgb = Rgb(0x6a, 0x5a, 0x86);
 const BLACK: Rgb = Rgb(0, 0, 0);
 
 /// Where a lever's control is drawn: its column, its travel and where the handle stands.

@@ -10,7 +10,7 @@
 //! field path in `fields.toml` doesn't exist in the schemas.
 //!
 //! Use the catalog instead of reading frame fields yourself: your tool then shows the same values
-//! as the Telemetry Viewer and StarDeck.
+//! as the Telemetry Viewer and Mark Deck.
 //!
 //! ```no_run
 //! use sc_field_catalog::{field, format, Surface, NO_DATA};

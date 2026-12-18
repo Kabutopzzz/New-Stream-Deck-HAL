@@ -8,7 +8,7 @@ use clap::{Parser, Subcommand};
 #[derive(Parser)]
 #[command(
     name = "xtask",
-    about = "Build tasks for StarDeck, the Star Citizen Stream Deck plugin"
+    about = "Build tasks for Mark Deck, the Star Citizen Stream Deck plugin"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -42,7 +42,7 @@ enum Command {
 
     /// Generate, build the Windows binary, and pack a `.streamDeckPlugin` that updates in place.
     Package {
-        /// Where to write. Defaults to `dist/StarDeck.streamDeckPlugin`.
+        /// Where to write. Defaults to `dist/Mark Deck.streamDeckPlugin`.
         #[arg(long, value_name = "FILE")]
         out: Option<PathBuf>,
 

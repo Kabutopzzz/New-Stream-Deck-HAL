@@ -125,6 +125,13 @@ pub struct RenderTick {
     // A game launch is under way and the plugin has not reached it yet.
     starting: bool,
     demo: bool,
+    copilot: crate::keys::copilot::Copilot,
+    // The first pass, which the co-pilot's clock counts from.
+    began: Option<Instant>,
+    // The player lets the co-pilot speak.
+    voice_on: bool,
+    // Until this tick the co-pilot's voice bars are up.
+    talking_until: u64,
 }
 
 impl RenderTick {
@@ -240,6 +247,28 @@ impl RenderTick {
         self.demo = demo;
     }
 
+    #[must_use]
+    pub fn copilot(&self) -> &crate::keys::copilot::Copilot {
+        &self.copilot
+    }
+
+    /// The co-pilot's due warning, at most once each.
+    pub fn take_speech(&mut self) -> Option<String> {
+        self.copilot.take_speech()
+    }
+
+    pub fn set_voice(&mut self, on: bool) {
+        self.voice_on = on;
+        if !on {
+            self.talking_until = 0;
+        }
+    }
+
+    /// Raises the voice bars while `text` is spoken.
+    pub fn note_talking(&mut self, text: &str) {
+        self.talking_until = self.ticks + crate::voice::ticks_to_say(text);
+    }
+
     /// Keys arming a hold-to-confirm action; the hold's ring owns their image until it ends.
     pub fn set_holding(&mut self, holding: HashSet<String>) {
         self.holding = holding;
@@ -344,6 +373,12 @@ impl RenderTick {
             }
         }
         self.travel = self.quantum.observe(context.frame, now_tick);
+        let began = *self.began.get_or_insert(now);
+        self.copilot.observe(
+            context.frame,
+            &self.travel,
+            now.saturating_duration_since(began).as_secs_f32(),
+        );
         self.where_ = self.places.observe(context.frame, &self.travel, now_tick);
         self.mission = self.missions.observe(
             context.frame.is_some(),
@@ -394,6 +429,13 @@ impl RenderTick {
         let flight = &self.flight;
         let game = (&self.game, self.starting, self.demo);
         let histories = &mut self.histories;
+        let copilot = (
+            &self.copilot,
+            crate::keys::copilot::Speaking {
+                on: self.voice_on,
+                now: now_tick < self.talking_until,
+            },
+        );
         for class in [DrainClass::Flash, DrainClass::Gauge] {
             for (key_context, key) in keys {
                 if key.kind.drain_class() != class || holding.contains(key_context) {
@@ -446,6 +488,7 @@ impl RenderTick {
                     must_draw: intro.is_some() || overlay.is_some(),
                     ..context
                 };
+                crate::render::backdrop::Backdrop::of(&key.settings).select();
                 if let Some(update) = render(
                     key_context,
                     key,
@@ -465,6 +508,7 @@ impl RenderTick {
                     pilot,
                     ship,
                     acceleration,
+                    copilot,
                 ) {
                     let update = match intro {
                         Some((playing, frame)) => {
@@ -521,6 +565,10 @@ fn render(
     pilot: &crate::keys::pilot::PilotView,
     ship: (&crate::keys::ship::ShipView, &crate::keys::ship::Watch),
     acceleration: Option<f32>,
+    copilot: (
+        &crate::keys::copilot::Copilot,
+        crate::keys::copilot::Speaking,
+    ),
 ) -> Option<KeyUpdate> {
     let composited = || outbox.is_showing_composited(context);
     match key.kind {
@@ -638,6 +686,12 @@ fn render(
             mission_notice,
             |digest| !ctx.must_draw && outbox.is_current(context, digest),
         ),
+
+        ActionKind::Copilot => {
+            crate::keys::copilot::render(context, key, ctx, copilot.0, copilot.1, |digest| {
+                !ctx.must_draw && outbox.is_current(context, digest)
+            })
+        }
 
         ActionKind::Pilot => crate::keys::pilot::render(context, key, ctx, pilot, |digest| {
             !ctx.must_draw && outbox.is_current(context, digest)

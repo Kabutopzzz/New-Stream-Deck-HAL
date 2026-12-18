@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>StarDeck</title>
+  <title>Mark Deck</title>
   <!--
     ONE Property Inspector for all seven action types. Every section below is
     hidden until pi.js matches its `data-action` against the action UUID the Stream Deck app
@@ -20,7 +20,7 @@
       --muted: #969696;
       --line: #3d3d3d;
       --field: #3d3d3d;
-      --accent: #0aa5ff;
+      --accent: #a45cff;
       --danger: #e04b4b;
     }
 
@@ -191,7 +191,7 @@
 <body>
 
 <!-- Trigger -------------------------------------------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.trigger" hidden>
+<section data-action="com.kabutopz.markdeck.trigger" hidden>
   <div class="row">
     <label for="trigger-action">Action</label>
     <div class="control">
@@ -276,7 +276,7 @@
 </section>
 
 <!-- State-mirroring toggle ----------------------------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.state-toggle" hidden>
+<section data-action="com.kabutopz.markdeck.state-toggle" hidden>
   <div class="row">
     <label for="toggle-field">Ship state</label>
     <div class="control">
@@ -326,11 +326,11 @@
     <p class="subhead">Colours</p>
     <div class="row">
       <label>On</label>
-      <div class="control"><span data-colour data-setting="on_color" data-default="role:accent" data-default-switch="role:ready"></span></div>
+      <div class="control"><span data-colour data-setting="on_color" data-default="role:ready" data-default-switch="role:ready"></span></div>
     </div>
     <div class="row">
       <label>Off</label>
-      <div class="control"><span data-colour data-setting="off_color" data-default="#2c3e55"></span></div>
+      <div class="control"><span data-colour data-setting="off_color" data-default="#e0243f"></span></div>
     </div>
     <div class="row">
       <label>Moving</label>
@@ -452,7 +452,7 @@
 </section>
 
 <!-- Gauge / readout ------------------------------------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.gauge" hidden>
+<section data-action="com.kabutopz.markdeck.gauge" hidden>
   <div class="row">
     <label for="gauge-field">Reading</label>
     <div class="control">
@@ -752,7 +752,7 @@
 </section>
 
 <!-- Boost — output, reserves and critical in one key ------------------------------------------ -->
-<section data-action="com.cloudimperiumgames.stardeck.boost" hidden>
+<section data-action="com.kabutopz.markdeck.boost" hidden>
   <p class="notice">Shows boost output while it spools, then the reserves while it runs.</p>
 
   <details class="group" open>
@@ -935,7 +935,7 @@
 </section>
 
 <!-- Annunciator ----------------------------------------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.annunciator" hidden>
+<section data-action="com.kabutopz.markdeck.annunciator" hidden>
   <div class="row">
     <label for="annunciator-system">System</label>
     <div class="control">
@@ -1030,7 +1030,7 @@
 </section>
 
 <!-- Game: the emblem by link and session, or the frame rate ----------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.status" hidden>
+<section data-action="com.kabutopz.markdeck.status" hidden>
   <p class="notice">Shows the connection and game state, or the frame rate. A press steps through the views, or reconnects when the game is not connected.</p>
   <p class="hint">Frame rates need <code>server.game.telemetry.debug.displayinfo=1</code> in <code>user.cfg</code>.</p>
   <details class="group" open>
@@ -1136,7 +1136,7 @@
 </section>
 
 <!-- Master mode ------------------------------------------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.master-mode" hidden>
+<section data-action="com.kabutopz.markdeck.master-mode" hidden>
   <p class="notice">Shows the ship's master mode. Pulses while the mode changes.</p>
   <details class="group" open>
     <summary>Look</summary>
@@ -1237,7 +1237,7 @@
 </section>
 
 <!-- Operator mode ----------------------------------------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.operator-mode" hidden>
+<section data-action="com.kabutopz.markdeck.operator-mode" hidden>
   <p class="notice">Shows the operator mode of your seat, or --- when you are not seated.</p>
   <details class="group" open>
     <summary>Look</summary>
@@ -1362,7 +1362,7 @@
 </section>
 
 <!-- Quantum drive ----------------------------------------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.quantum-drive" hidden>
+<section data-action="com.kabutopz.markdeck.quantum-drive" hidden>
   <p class="notice">Shows the quantum drive state and destination, or --- if the ship has no quantum drive.</p>
   <details class="group" open>
     <summary>Look</summary>
@@ -1465,7 +1465,7 @@
 </section>
 
 <!-- Navigation — where the player is, on a key ----------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.navigation" hidden>
+<section data-action="com.kabutopz.markdeck.navigation" hidden>
   <p class="notice">Shows where you are and what it is part of. Press to zoom out one level. Hold to come back.</p>
   <details class="group" open>
     <summary>Look</summary>
@@ -1519,7 +1519,7 @@
 </section>
 
 <!-- Mission — the tracked contract on a key ------------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.mission" hidden>
+<section data-action="com.kabutopz.markdeck.mission" hidden>
   <p class="notice">Shows the contract you track: objectives done, the time left, and a flash when an objective completes.</p>
   <details class="group" open>
     <summary>Look</summary>
@@ -1607,7 +1607,7 @@
     </div>
   </details>
 </section>
-<section data-action="com.cloudimperiumgames.stardeck.flight-instrument" hidden>
+<section data-action="com.kabutopz.markdeck.flight-instrument" hidden>
   <p class="notice">Shows one flight instrument: heading, speed, altitude, radar altitude, vertical speed or atmosphere.</p>
   <details class="group" open>
     <summary>Instrument</summary>
@@ -1703,8 +1703,59 @@
   </details>
 </section>
 
+<!-- Co-pilot: what matters most, predicted on this PC ----------------------------------------- -->
+<section data-action="com.kabutopz.markdeck.copilot" hidden>
+  <p class="notice">HAL watches your ship and your vitals, shows the one thing that matters most, and warns before it is too late. It runs on this PC and never presses anything in the game.</p>
+  <details class="group" open>
+    <summary>Voice</summary>
+    <div class="row">
+      <label for="cp-show">Key</label>
+      <div class="control"><select id="cp-show" data-setting="cp_show" data-default="hal"><option value="hal">HAL</option><option value="voice">Voice on/off switch</option></select></div>
+    </div>
+    <div class="row">
+      <label>Warnings</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="cp-callouts" data-setting="cp_callouts" data-default="true"><span>Let HAL speak up by itself</span></span></div>
+    </div>
+    <p class="hint">Press HAL for a spoken briefing. Hold it to open the next page.</p>
+  </details>
+  <details class="group">
+    <summary>Look</summary>
+    <div class="row">
+      <label>Colour</label>
+      <div class="control"><span data-colour data-setting="cp_color" data-default="role:accent"></span></div>
+    </div>
+    <div class="row">
+      <label for="cp-feedback">Feedback</label>
+      <div class="control"><select id="cp-feedback" data-setting="press_effect" data-default="flash"><option value="flash">Flash</option><option value="check">Check mark (Stream Deck)</option><option value="ripple">Ripple</option><option value="glow">Glow</option><option value="none">None</option></select></div>
+    </div>
+  </details>
+  <details class="group">
+    <summary>Background &amp; death tint</summary>
+    <div class="row">
+      <label for="cp-bg">Background</label>
+      <div class="control"><span class="pair"><input type="text" id="cp-bg" data-setting="background" placeholder="None (a .png file)"><input type="file" id="cp-bg-file" accept=".png,image/png" data-file-for="background" hidden><button type="button" data-pick="cp-bg-file">…</button><button type="button" data-clear="background">✕</button></span></div>
+    </div>
+    <div class="row">
+      <label for="cp-opacity">Face opacity</label>
+      <div class="control"><span class="pair"><input type="range" id="cp-opacity" min="0" max="100" step="5" data-setting="bg_opacity" data-default="90" data-default-with-background="0"><output data-output-for="cp-opacity"></output></span></div>
+    </div>
+    <div class="row">
+      <label>Face colour</label>
+      <div class="control"><span data-colour data-setting="bg_color" data-default="role:face"></span></div>
+    </div>
+    <div class="row">
+      <label>Death tint</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="cp-dead" data-setting="dead_tint" data-default="true"><span>Tint red while the player is dead</span></span></div>
+    </div>
+    <div class="row">
+      <label>See-through</label>
+      <div class="control"><span class="checkbox"><input type="checkbox" id="cp-see-through" data-setting="see_through"><span>Let the page background show through</span></span></div>
+    </div>
+  </details>
+</section>
+
 <!-- Pilot — the CrimeStat and the pilot's name ---------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.pilot" hidden>
+<section data-action="com.kabutopz.markdeck.pilot" hidden>
   <p class="notice">Shows your CrimeStat as the game's emblem, or your name with it, and an armistice badge inside an armistice zone.</p>
   <details class="group" open>
     <summary>Shows</summary>
@@ -1789,7 +1840,7 @@
 </section>
 
 <!-- Ship Status — one vital of the seated ship ---------------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.ship-status" hidden>
+<section data-action="com.kabutopz.markdeck.ship-status" hidden>
   <p class="notice">One vital of the ship you are seated in: shields, hull, fuel, or all of them at a glance.</p>
   <details class="group" open>
     <summary>Shows</summary>
@@ -1874,8 +1925,8 @@
   </details>
 </section>
 
-<!-- Profile Navigation — moves the deck between the pages of a StarDeck profile ------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.page-nav" hidden>
+<!-- Profile Navigation — moves the deck between the pages of a Mark Deck profile ------------------- -->
+<section data-action="com.kabutopz.markdeck.page-nav" hidden>
   <div class="row">
     <label for="nav-kind">Key</label>
     <div class="control"><select id="nav-kind" data-setting="nav_kind"><option value="">Page tab</option><option value="home">Home (first page)</option><option value="prev">Previous page</option><option value="next">Next page</option><option value="cycle">Page key (press for next, hold for home)</option><option value="current">Current page (press for home)</option></select></div>
@@ -1913,7 +1964,7 @@
     <label>Lit colour</label>
     <div class="control"><span data-colour data-setting="nav_color" data-default="role:accent"></span></div>
   </div>
-  <p class="hint">Works only in StarDeck's own profiles.</p>
+  <p class="hint">Works only in Mark Deck's own profiles.</p>
   <details class="group">
     <summary>Background &amp; death tint</summary>
     <div class="row">
@@ -1940,7 +1991,7 @@
 </section>
 
 <!-- Master Mode — a dial that sets the ship's master mode ------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.encoder-master-mode" hidden>
+<section data-action="com.kabutopz.markdeck.encoder-master-mode" hidden>
   <p class="hint">Turn right for NAV, left for SCM. Push or tap to cycle.</p>
   <details class="group" open>
     <summary>Look</summary>
@@ -1968,7 +2019,7 @@
 </section>
 
 <!-- Navigation — a dial that shows location and quantum travel ------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.encoder-navigation" hidden>
+<section data-action="com.kabutopz.markdeck.encoder-navigation" hidden>
   <p class="hint">Push: switch between LOC and QT. QT opens by itself while the drive spools or travels. Turn: zoom through the places on LOC, or step through countdown, distance and speed on QT. Tap a tab or place to jump to it. Hold the dial down to reset.</p>
   <details class="group" open>
     <summary>Pages</summary>
@@ -2023,7 +2074,7 @@
 </section>
 
 <!-- Mission — a dial that shows the tracked contract and its objective ----------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.encoder-mission" hidden>
+<section data-action="com.kabutopz.markdeck.encoder-mission" hidden>
   <p class="hint">Push: switch between CONTRACT and OBJ. A new objective opens OBJ for 5 s. Turn: scroll a long objective. Tap a tab to jump to it. Hold the dial down to reset.</p>
   <details class="group" open>
     <summary>Tabs</summary>
@@ -2077,7 +2128,7 @@
   </details>
 </section>
 
-<section data-action="com.cloudimperiumgames.stardeck.encoder-game" hidden>
+<section data-action="com.kabutopz.markdeck.encoder-game" hidden>
   <p class="notice">The game session on one dial: STATE (game state, shard and frame rates), PERF (frame rate over time), LOAD (frame time and video memory) and NET (ping, loss and data rates).</p>
   <p class="hint">The numbers need <code>server.game.telemetry.debug.displayinfo=1</code> in <code>user.cfg</code>.</p>
   <details class="group" open>
@@ -2122,7 +2173,7 @@
 </section>
 
 <!-- Pilot — a dial display segment ---------------------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.encoder-pilot" hidden>
+<section data-action="com.kabutopz.markdeck.encoder-pilot" hidden>
   <p class="hint">Push: next of PILOT, LAW and SEAT. Turn on PILOT: switch between your name and the CrimeStat ladder. Tap a tab to jump to it. Hold the dial down to reset.</p>
   <details class="group" open>
     <summary>Tabs</summary>
@@ -2170,7 +2221,7 @@
 
 
 <!-- Flight Instruments — a dial display segment ----------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.encoder-instruments" hidden>
+<section data-action="com.kabutopz.markdeck.encoder-instruments" hidden>
   <p class="notice">Flight instruments on one dial: ALL, then a tab each for heading, speed, altitude, vertical speed, atmosphere and G-force.</p>
   <details class="group" open>
     <summary>Tabs</summary>
@@ -2312,7 +2363,7 @@
 </section>
 
 <!-- Ship dial — shields, hull, fuel and arms on tabs ------------------------------------------- -->
-<section data-action="com.cloudimperiumgames.stardeck.encoder-ship" hidden>
+<section data-action="com.kabutopz.markdeck.encoder-ship" hidden>
   <p class="notice">The ship you are seated in on one dial: ALL, then tabs for defence, fuel and arms.</p>
   <details class="group" open>
     <summary>Tabs</summary>
@@ -2472,7 +2523,7 @@
 <div id="global-profiles">
   <p class="subhead">Profiles</p>
   <div class="row">
-    <label for="install-profiles">StarDeck profiles</label>
+    <label for="install-profiles">Mark Deck profiles</label>
     <div class="control"><button type="button" id="install-profiles">Install</button></div>
   </div>
   <p class="hint">The Stream Deck app asks before it adds the profile for each connected deck.</p>
@@ -2487,7 +2538,7 @@
   </div>
   <div class="row">
     <label></label>
-    <div class="control"><span class="checkbox"><input type="checkbox" id="global-profile-on-launch" data-global="profile_on_launch" data-type="bool" data-default="true" disabled><span>Open StarDeck when the game starts</span></span></div>
+    <div class="control"><span class="checkbox"><input type="checkbox" id="global-profile-on-launch" data-global="profile_on_launch" data-type="bool" data-default="false" disabled><span>Open Mark Deck when the game starts</span></span></div>
   </div>
   <div class="row">
     <label>Decks</label>
@@ -2577,17 +2628,17 @@
   <p class="subhead">Theme</p>
   <div class="row">
     <label for="global-theme-accent">Accent</label>
-    <div class="control"><input type="color" id="global-theme-accent" data-global="theme_accent" value="#3d9df2" disabled></div>
+    <div class="control"><input type="color" id="global-theme-accent" data-global="theme_accent" value="#a45cff" disabled></div>
   </div>
   <p class="hint">Icons, gauge fill, switches that are on, NAV mode.</p>
   <div class="row">
     <label for="global-theme-mode">Mode</label>
-    <div class="control"><input type="color" id="global-theme-mode" data-global="theme_mode" value="#9b7cf2" disabled></div>
+    <div class="control"><input type="color" id="global-theme-mode" data-global="theme_mode" value="#d46bff" disabled></div>
   </div>
   <p class="hint">Mining, salvage and scanning keys, SMP mode, quantum travel.</p>
   <div class="row">
     <label for="global-theme-danger">Danger</label>
-    <div class="control"><input type="color" id="global-theme-danger" data-global="theme_danger" value="#ff4136" disabled></div>
+    <div class="control"><input type="color" id="global-theme-danger" data-global="theme_danger" value="#ff3348" disabled></div>
   </div>
   <p class="hint">Eject, self destruct, critical readings.</p>
   <div class="row">
@@ -2602,35 +2653,35 @@
   <p class="hint">The trace round a pressed key, quantum spooling.</p>
   <div class="row">
     <label for="global-theme-ready">Ready</label>
-    <div class="control"><input type="color" id="global-theme-ready" data-global="theme_ready" value="#4cd96a" disabled></div>
+    <div class="control"><input type="color" id="global-theme-ready" data-global="theme_ready" value="#3ddc6b" disabled></div>
   </div>
   <p class="hint">Quantum ready, lit switch lamps.</p>
   <div class="row">
     <label for="global-theme-charge">Charge</label>
-    <div class="control"><input type="color" id="global-theme-charge" data-global="theme_charge" value="#2fc4a8" disabled></div>
+    <div class="control"><input type="color" id="global-theme-charge" data-global="theme_charge" value="#3fe0a0" disabled></div>
   </div>
   <p class="hint">Shield regeneration, boost recharge.</p>
   <div class="row">
     <label for="global-theme-label">Label</label>
-    <div class="control"><input type="color" id="global-theme-label" data-global="theme_label" value="#8fb3d9" disabled></div>
+    <div class="control"><input type="color" id="global-theme-label" data-global="theme_label" value="#c9b0f5" disabled></div>
   </div>
   <div class="row">
     <label for="global-theme-value">Value</label>
-    <div class="control"><input type="color" id="global-theme-value" data-global="theme_value" value="#eaf4ff" disabled></div>
+    <div class="control"><input type="color" id="global-theme-value" data-global="theme_value" value="#f6efff" disabled></div>
   </div>
   <div class="row">
     <label for="global-theme-track">Track</label>
-    <div class="control"><input type="color" id="global-theme-track" data-global="theme_track" value="#16263a" disabled></div>
+    <div class="control"><input type="color" id="global-theme-track" data-global="theme_track" value="#351c5e" disabled></div>
   </div>
   <p class="hint">The empty part of gauges and boost bars.</p>
   <div class="row">
     <label for="global-theme-face">Face</label>
-    <div class="control"><input type="color" id="global-theme-face" data-global="theme_face" value="#0a1220" disabled></div>
+    <div class="control"><input type="color" id="global-theme-face" data-global="theme_face" value="#120820" disabled></div>
   </div>
   <p class="hint">Key background.</p>
   <div class="row">
     <label for="global-theme-absent">Absent</label>
-    <div class="control"><input type="color" id="global-theme-absent" data-global="theme_absent" value="#4f6378" disabled></div>
+    <div class="control"><input type="color" id="global-theme-absent" data-global="theme_absent" value="#7c6a98" disabled></div>
   </div>
   <p class="hint">Unknown states and messages such as NO SHIP.</p>
   <div class="row">

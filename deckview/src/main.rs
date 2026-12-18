@@ -22,7 +22,7 @@ use tokio_tungstenite::tungstenite::Message as PluginMessage;
 use profile::{deck_of, dial_grid, Action, Profile};
 
 const PLUGIN_DIR_ENV: &str = "SC_STREAMDECK_PLUGIN_DIR";
-const BUNDLE_NAME: &str = "com.cloudimperiumgames.stardeck.sdPlugin";
+const BUNDLE_NAME: &str = "com.kabutopz.markdeck.sdPlugin";
 const UI: &str = include_str!("ui.html");
 const LOG_LINES: usize = 300;
 
@@ -341,7 +341,7 @@ impl App {
         json!({
             "application": { "platform": "windows", "version": "6.9.0", "language": "en" },
             "plugin": {
-                "uuid": self.manifest["UUID"].as_str().unwrap_or("com.cloudimperiumgames.stardeck"),
+                "uuid": self.manifest["UUID"].as_str().unwrap_or("com.kabutopz.markdeck"),
                 "version": self.manifest["Version"],
             },
             "devicePixelRatio": 2,
@@ -1331,7 +1331,7 @@ async fn main() {
         .profile
         .as_deref()
         .and_then(|wanted| profiles.iter().position(|p| p.name == wanted))
-        .or_else(|| profiles.iter().position(|p| p.name == "StarDeck Plus"))
+        .or_else(|| profiles.iter().position(|p| p.name == "Mark III Plus"))
         .unwrap_or(0);
     let first_page = profiles[start].pages.first().cloned().unwrap_or_default();
     let files = Arc::new(profiles.iter().map(|p| p.files.clone()).collect::<Vec<_>>());

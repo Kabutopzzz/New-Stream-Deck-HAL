@@ -166,6 +166,9 @@ pub struct Plugin {
     charging: HashMap<String, (tokio::time::Instant, String)>,
     // Page keys that act on release, by when they went down.
     paging: HashMap<String, tokio::time::Instant>,
+    // Co-pilot keys that went down, by when, to tell a question from a page turn.
+    asking: HashMap<String, tokio::time::Instant>,
+    voice: crate::voice::Voice,
     // Dials that went down, by when, to tell a push from a hold.
     dial_downs: HashMap<String, tokio::time::Instant>,
     process: GameProcess,
@@ -229,6 +232,8 @@ impl Plugin {
             demo_contract: sc_telemetry_client::ContractLatch::default(),
             charging: HashMap::new(),
             paging: HashMap::new(),
+            asking: HashMap::new(),
+            voice: crate::voice::Voice::default(),
             dial_downs: HashMap::new(),
             process: GameProcess::default(),
             launching_until: None,
@@ -356,6 +361,7 @@ impl Plugin {
         let live = self.game.is_connected();
         self.tick.set_starting(self.launching());
         self.tick.set_demo(self.demo.is_some());
+        self.tick.set_voice(self.settings.hal_voice);
         self.tick.set_holding(self.triggers.holding());
 
         let now = tokio::time::Instant::now();
@@ -379,6 +385,19 @@ impl Plugin {
                     .pass(frame.as_ref(), live, &self.keys, &self.outbox, now)
             }
         };
+        let warning = self.tick.take_speech().filter(|_| {
+            // On any page of ours: what HAL has to say does not wait for the page with its key.
+            self.demo.is_none()
+                && self.settings.hal_voice
+                && !self.keys.is_empty()
+                && self.keys.values().all(|key| {
+                    key.kind != ActionKind::Copilot || crate::keys::copilot::callouts(&key.settings)
+                })
+        });
+        if let Some(warning) = warning {
+            self.voice.say(&warning);
+            self.tick.note_talking(&warning);
+        }
         let _ = self.triggers.tick_holds(&self.deck, &self.outbox, now);
         for problem in crate::render::meter::take_problems() {
             // clone: one copy for the log, one for the status key
@@ -399,6 +418,13 @@ impl Plugin {
         drop(frame);
         self.on_launch_tick(now);
         let decision = self.profiles.observe(&self.watch.context(), now);
+        for switch in self.profiles.take_back(now) {
+            self.deck.logger().info(format!(
+                "another plugin moved deck {} as the game changed; taking it back to {}",
+                switch.device, switch.profile
+            ));
+            self.send_switch(&switch);
+        }
         self.tick.set_pages(self.profiles.page_views());
 
         if let Some(switch) = self.install.tick(now) {
@@ -487,11 +513,11 @@ impl Plugin {
         if switches.is_empty() {
             self.deck
                 .logger()
-                .warn("Install profiles: no attached deck has a StarDeck profile in this build");
+                .warn("Install profiles: no attached deck has a Mark Deck profile in this build");
             return;
         }
         self.deck.logger().info(format!(
-            "Install profiles: switching {} deck(s) to their StarDeck profile, one at a time",
+            "Install profiles: switching {} deck(s) to their Mark Deck profile, one at a time",
             switches.len()
         ));
         if let Some(switch) = self.install.start(switches, tokio::time::Instant::now()) {
@@ -701,7 +727,7 @@ impl Plugin {
             "(unreadable)",
             &id,
             Err(AssistantError::InvalidArguments(
-                "StarDeck could not read this request".to_owned(),
+                "Mark Deck could not read this request".to_owned(),
             )),
             wrap,
         );
@@ -870,7 +896,8 @@ impl Plugin {
         }
 
         if let Some((old_device, old)) = self.placements.remove(context) {
-            self.profiles.note_gone(&old_device, &old);
+            self.profiles
+                .note_gone(&old_device, &old, tokio::time::Instant::now());
         }
         if let Some(placed) = placed {
             let note = self
@@ -896,6 +923,10 @@ impl Plugin {
             self.on_page_key(context, held);
             return;
         }
+        if let Some(since) = self.asking.remove(context) {
+            self.on_copilot_key_up(context, since);
+            return;
+        }
         if let Some(since) = self.dial_downs.remove(context) {
             self.on_nav_key_up(context, since);
             return;
@@ -913,6 +944,58 @@ impl Plugin {
             .debug(|| format!("{context}: `{action}` held for {ms} ms"));
         self.triggers
             .press_for(&self.deck, self.game.channel(), &action, context, Some(ms));
+    }
+
+    /// Turns HAL's voice on or off everywhere, and remembers it.
+    fn flip_voice(&mut self) {
+        let on = !self.settings.hal_voice;
+        self.settings.hal_voice = on;
+        self.raw_globals
+            .insert(settings::HAL_VOICE.to_owned(), serde_json::Value::Bool(on));
+        self.deck
+            .logger()
+            .info(format!("HAL's voice is {}", if on { "on" } else { "off" }));
+        // Before the app has sent the stored settings, writing would replace them all.
+        if self.settings_received {
+            self.write_globals();
+        }
+        if on {
+            self.voice.say("Voice on.");
+        } else {
+            self.voice.hush();
+        }
+    }
+
+    /// A tap speaks the briefing; a hold turns the page.
+    fn on_copilot_key_up(&mut self, context: &str, since: tokio::time::Instant) {
+        let now = tokio::time::Instant::now();
+        if self
+            .keys
+            .get(context)
+            .is_some_and(|key| crate::keys::copilot::is_voice_switch(&key.settings))
+        {
+            self.flip_voice();
+            return;
+        }
+        if now.saturating_duration_since(since).as_millis() < crate::keys::copilot::HOLD_MS {
+            if !self.settings.hal_voice {
+                return;
+            }
+            let briefing = self.tick.copilot().briefing();
+            self.voice.say(&briefing);
+            self.tick.note_talking(&briefing);
+            return;
+        }
+        let Some(device) = self.keys.get(context).map(|key| key.device.clone()) else {
+            return;
+        };
+        if let Some(switch) = self
+            .profiles
+            .navigate(&device, crate::profiles::NavTarget::Next, now)
+        {
+            self.send_switch(&switch);
+            self.tick.set_pages(self.profiles.page_views());
+        }
     }
 
     fn on_nav_key_up(&mut self, context: &str, since: tokio::time::Instant) {
@@ -939,11 +1022,13 @@ impl Plugin {
         self.triggers.forget(context);
         self.charging.remove(context);
         self.paging.remove(context);
+        self.asking.remove(context);
         self.dial_downs.remove(context);
         self.inspectors.remove(context);
         self.tick.encoders_mut().forget(context);
         if let Some((device, placed)) = self.placements.remove(context) {
-            self.profiles.note_gone(&device, &placed);
+            self.profiles
+                .note_gone(&device, &placed, tokio::time::Instant::now());
         }
         if let Some(key) = self.keys.remove(context) {
             self.outbox.forget(context);
@@ -1331,6 +1416,10 @@ impl Plugin {
                 self.dial_downs
                     .insert(context.to_owned(), tokio::time::Instant::now());
             }
+            ActionKind::Copilot => {
+                self.asking
+                    .insert(context.to_owned(), tokio::time::Instant::now());
+            }
             ActionKind::PageNav => {
                 if crate::keys::page_nav::NavKind::from_settings(settings).waits_for_release() {
                     self.paging
@@ -1417,7 +1506,7 @@ impl Plugin {
             None => self
                 .deck
                 .logger()
-                .debug(|| format!("page key {context}: deck {device} has no StarDeck pages")),
+                .debug(|| format!("page key {context}: deck {device} has no Mark Deck pages")),
         }
     }
 
@@ -1643,19 +1732,20 @@ impl Plugin {
         let deadline = tokio::time::Instant::now() + self.launch_window;
         self.launching_until = Some(deadline);
         self.game.relaunch(deadline, self.deck.logger());
+        self.profiles.note_launch(tokio::time::Instant::now());
 
         let plan = self.profiles.launch_switches();
         for device in plan.not_installed {
             if !self.launch_unknown_logged.contains(&device) {
                 self.deck.logger().info(format!(
-                    "deck {device} has not shown StarDeck yet; open it once or use Install"
+                    "deck {device} has not shown Mark Deck yet; open it once or use Install"
                 ));
                 self.launch_unknown_logged.insert(device);
             }
         }
         if !plan.switches.is_empty() {
             self.deck.logger().info(format!(
-                "opening StarDeck on {} deck(s) as the game starts",
+                "opening Mark Deck on {} deck(s) as the game starts",
                 plan.switches.len()
             ));
         }
@@ -1799,16 +1889,20 @@ impl Plugin {
         );
         self.deck.logger().debug(|| {
             format!(
-                "recording the decks that showed StarDeck: {:?}",
+                "recording the decks that showed Mark Deck: {:?}",
                 self.profiles.installed()
             )
         });
+        self.write_globals();
+        self.push_to_inspectors();
+    }
+
+    fn write_globals(&self) {
         self.deck.send(Outbound::SetGlobalSettings {
             context: self.args.plugin_uuid.clone(),
             // clone: the map stays the base of the next write
             payload: serde_json::Value::Object(self.raw_globals.clone()),
         });
-        self.push_to_inspectors();
     }
 
     fn log_setup_hint(&mut self) {
@@ -1868,12 +1962,12 @@ mod tests {
 
     #[test]
     fn describe_names_the_event_and_its_ids() {
-        let raw = r#"{"event":"willAppear","action":"com.cloudimperiumgames.stardeck.trigger",
+        let raw = r#"{"event":"willAppear","action":"com.kabutopz.markdeck.trigger",
             "context":"ctx","device":"dev","payload":{}}"#;
         let event = serde_json::from_str::<Inbound>(raw).expect("captured shape");
         assert_eq!(
             describe(&event, raw),
-            "<- willAppear com.cloudimperiumgames.stardeck.trigger ctx"
+            "<- willAppear com.kabutopz.markdeck.trigger ctx"
         );
     }
 

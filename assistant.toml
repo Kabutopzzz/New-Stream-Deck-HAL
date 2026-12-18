@@ -1,4 +1,4 @@
-# assistant.toml — what the Stream Deck Assistant may set on each StarDeck action.
+# assistant.toml — what the Stream Deck Assistant may set on each Mark Deck action.
 #
 # Stream Deck 8's Assistant (the app's built-in MCP, driven by an AI app) asks the plugin, per
 # action, which settings it can configure. `cargo xtask generate` turns each `[[action]]` here into
@@ -106,13 +106,13 @@ options = "pi"
 [[action.setting]]
 key = "on_color"
 title = "On colour"
-description = "Colour for the on state. Unset is role:accent, or role:ready with the switch style."
+description = "Colour for the on state. Unset is role:ready."
 options = "colour"
 
 [[action.setting]]
 key = "off_color"
 title = "Off colour"
-description = "Colour for the off state. Unset is #2c3e55, a dark grey-blue."
+description = "Colour for the off state. Unset is #e0243f, red."
 options = "colour"
 
 [[action.setting]]
@@ -284,7 +284,7 @@ type = "boolean"
 
 [[action]]
 id = "status"
-summary = "The Game key: the StarDeck emblem coloured by the link to the game and the session (loading, menu, paused, starting), or the client's or server's frame rate."
+summary = "The Game key: the Mark Deck emblem coloured by the link to the game and the session (loading, menu, paused, starting), or the client's or server's frame rate."
 requires = "Works without the game: offline it shows a grey emblem. The frame-rate views need the game's debug statistics (server.game.telemetry.debug.displayinfo=1); without them they read DEBUG OFF."
 interaction = "Press: steps through the emblem, FPS and server FPS views while frames arrive, and reconnects to the game when none arrive. It can instead be set to always reconnect, fire a game action or send a keyboard shortcut."
 
@@ -566,6 +566,48 @@ description = "When true (the default), the key is tinted red while the player i
 type = "boolean"
 
 [[action]]
+id = "copilot"
+summary = "HAL, the co-pilot: watches the trends in shields, hull, fuel, health and oxygen on this PC, shows the one thing that matters most, and speaks up when you are hit or the air changes. Its ring shows the threat. It can also be the switch for HAL's voice."
+requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects. The voice is Windows' own and works offline."
+interaction = "Press: speaks a short briefing, or as the voice switch, turns HAL's voice on or off. Hold half a second: opens the profile's next page. It never sends an action to the game."
+
+[[action.setting]]
+key = "cp_show"
+title = "Key"
+description = "`voice` makes the key the switch for HAL's voice: green while it is on, red while it is off. Unset is HAL."
+options = "pi"
+
+[[action.setting]]
+key = "cp_callouts"
+title = "Spoken warnings"
+description = "When false, HAL says nothing by itself while this key is on the deck."
+type = "boolean"
+
+[[action.setting]]
+key = "cp_color"
+title = "Colour"
+description = "Colour of the key while nothing is wrong. Unset is role:accent."
+options = "colour"
+
+[[action.setting]]
+key = "bg_color"
+title = "Background colour"
+description = "Colour behind the key's face. Unset is role:face."
+options = "colour"
+
+[[action.setting]]
+key = "see_through"
+title = "See-through"
+description = "When true, the key has no background of its own, so the page background shows through."
+type = "boolean"
+
+[[action.setting]]
+key = "dead_tint"
+title = "Death tint"
+description = "When true (the default), the key is tinted red while the player is dead."
+type = "boolean"
+
+[[action]]
 id = "pilot"
 summary = "Shows the player's CrimeStat as the game's emblem (green when clean, yellow, orange, red from 3), optionally with the player's name, and an armistice badge inside an armistice zone."
 requires = "Star Citizen running with telemetry enabled; shows OFFLINE until it connects."
@@ -659,8 +701,8 @@ type = "boolean"
 
 [[action]]
 id = "page-nav"
-summary = "Moves its deck between the pages of a StarDeck profile: a tab that opens one page and lights while that page shows, or a home, previous, next, cycle or current-page key."
-requires = "Works without the game. Works only in StarDeck's own profiles: the Stream Deck app lets a plugin change pages only in profiles it ships."
+summary = "Moves its deck between the pages of a Mark Deck profile: a tab that opens one page and lights while that page shows, or a home, previous, next, cycle or current-page key."
+requires = "Works without the game. Works only in Mark Deck's own profiles: the Stream Deck app lets a plugin change pages only in profiles it ships."
 interaction = "Press: a page tab opens its page; home opens the first page; previous and next step one page; a cycle key steps to the next page and returns home on a hold; a current-page key returns home."
 
 [[action.setting]]

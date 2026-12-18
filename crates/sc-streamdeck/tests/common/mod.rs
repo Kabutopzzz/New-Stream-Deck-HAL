@@ -121,7 +121,7 @@ impl FakeApp {
             .with_game_root(
                 setup
                     .game_root
-                    .unwrap_or_else(|| std::env::temp_dir().join("stardeck-tests-no-game")),
+                    .unwrap_or_else(|| std::env::temp_dir().join("markdeck-tests-no-game")),
             )
             .with_plugin_dir(setup.plugin_dir.unwrap_or_else(bundle));
         if let Some(window) = setup.launch_window {

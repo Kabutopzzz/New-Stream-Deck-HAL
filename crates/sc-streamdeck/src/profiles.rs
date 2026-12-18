@@ -13,6 +13,16 @@ include!(concat!(env!("OUT_DIR"), "/profiles.rs"));
 /// How long an install switch waits for its deck's keys before the next deck goes anyway.
 pub const INSTALL_SETTLE: Duration = Duration::from_secs(15);
 
+/// A deck whose keys went away this recently is between two of its own pages, not on another profile.
+const PAGE_GAP: Duration = Duration::from_millis(1500);
+/// A deck taken to another profile this soon after the game context changed was taken by another
+/// plugin following the same game, not by the player.
+const TAKEN_AFTER: Duration = Duration::from_millis(2500);
+/// The same, when the other plugin noticed the change first.
+const TAKEN_BEFORE: Duration = Duration::from_millis(1500);
+/// How long the deck must have been gone before it is taken back, so no two switches cross.
+const TAKE_BACK_AFTER: Duration = Duration::from_millis(400);
+
 pub const PROFILES_DIR: &str = "profiles";
 
 #[must_use]
@@ -51,6 +61,7 @@ pub fn page_target(device_type: DeviceType, page: &str) -> Option<(&'static str,
     index_of(profile, page).map(|index| (profile.name, index))
 }
 
+/// The first profile shipped for `device_type`; a deck that shows another one says so itself.
 fn profile_of(
     profiles: &'static [DeckProfile],
     device_type: DeviceType,
@@ -58,6 +69,22 @@ fn profile_of(
     profiles
         .iter()
         .find(|profile| profile.device_type == device_type.0)
+}
+
+/// The profile `deck` last showed, else the first shipped for it.
+fn shown_profile(profiles: &'static [DeckProfile], deck: &Deck) -> Option<&'static DeckProfile> {
+    deck.active
+        .or_else(|| profile_of(profiles, deck.device_type))
+}
+
+fn named_profile(
+    profiles: &'static [DeckProfile],
+    device_type: DeviceType,
+    name: &str,
+) -> Option<&'static DeckProfile> {
+    profiles
+        .iter()
+        .find(|profile| profile.device_type == device_type.0 && profile.name == name)
 }
 
 /// Page names match without regard to case or surrounding space.
@@ -97,6 +124,12 @@ impl Decision {
 #[derive(Debug)]
 struct Deck {
     device_type: DeviceType,
+    /// Which of the deck's profiles it last showed.
+    active: Option<&'static DeckProfile>,
+    /// When the last of the profile's keys went away.
+    left: Option<Instant>,
+    /// The context change it was last taken back after.
+    taken_back: Option<Instant>,
     shown: Option<Target>,
     /// The rules' last answer; `Some(None)` means stay where it is.
     resolved: Option<Option<Target>>,
@@ -128,6 +161,10 @@ pub struct ProfileSupervisor {
     installed: BTreeSet<String>,
     installed_changed: bool,
     on_launch: bool,
+    /// Moves only a deck that is showing one of these profiles.
+    visible_only: bool,
+    /// When the pages the rules pick last changed, or the game started.
+    context_at: Option<Instant>,
 }
 
 impl Default for ProfileSupervisor {
@@ -144,7 +181,9 @@ impl Default for ProfileSupervisor {
             warned_pages: BTreeMap::new(),
             installed: BTreeSet::new(),
             installed_changed: false,
-            on_launch: true,
+            on_launch: false,
+            visible_only: true,
+            context_at: None,
         }
     }
 }
@@ -264,6 +303,9 @@ impl ProfileSupervisor {
             device.to_owned(),
             Deck {
                 device_type,
+                active: None,
+                left: None,
+                taken_back: None,
                 shown: None,
                 resolved,
                 manual: None,
@@ -319,14 +361,56 @@ impl ProfileSupervisor {
         added
     }
 
-    /// Every deck with a profile, to its resolved page or else its on-foot page.
+    /// Every deck with profiles, to each one's resolved page or else its on-foot page.
     pub fn install_switches(&mut self) -> Vec<Switch> {
         let mut switches = Vec::new();
         for (device, deck) in &mut self.decks {
-            let Some(profile) = profile_of(self.profiles, deck.device_type) else {
+            let device_type = deck.device_type.0;
+            for profile in self
+                .profiles
+                .iter()
+                .filter(|profile| profile.device_type == device_type)
+            {
+                let target = entry_page(&self.rules, profile, self.seen.as_ref());
+                mark_switched(deck, target);
+                switches.push(Switch {
+                    device: device.clone(),
+                    profile: target.0,
+                    page: target.1,
+                });
+            }
+        }
+        switches
+    }
+
+    /// The game started: another plugin may move decks now, as it does on a context change.
+    pub fn note_launch(&mut self, now: Instant) {
+        self.context_at = Some(now);
+    }
+
+    /// Decks that showed one of these profiles until another plugin, following the same game,
+    /// switched them away. Each goes back once per context change, so the two never fight.
+    pub fn take_back(&mut self, now: Instant) -> Vec<Switch> {
+        let mut switches = Vec::new();
+        let Some(changed) = self.context_at.filter(|_| self.enabled) else {
+            return switches;
+        };
+        for (device, deck) in &mut self.decks {
+            let (Some(left), Some(profile)) = (deck.left, deck.active) else {
                 continue;
             };
-            let target = entry_page(&self.rules, profile, deck);
+            let taken = left <= changed + TAKEN_AFTER && changed <= left + TAKEN_BEFORE;
+            let settled = now.saturating_duration_since(left.max(changed)) >= TAKE_BACK_AFTER;
+            if deck.placements > 0
+                || !taken
+                || !settled
+                || deck.taken_back == Some(changed)
+                || self.decks_off.contains(device)
+            {
+                continue;
+            }
+            deck.taken_back = Some(changed);
+            let target = entry_page(&self.rules, profile, self.seen.as_ref());
             mark_switched(deck, target);
             switches.push(Switch {
                 device: device.clone(),
@@ -337,14 +421,14 @@ impl ProfileSupervisor {
         switches
     }
 
-    /// Moves each enabled, installed deck that shows another profile onto its StarDeck profile.
+    /// Moves each enabled, installed deck that shows another profile onto its Mark Deck profile.
     pub fn launch_switches(&mut self) -> LaunchPlan {
         let mut plan = LaunchPlan::default();
         if !(self.enabled && self.on_launch) {
             return plan;
         }
         for (device, deck) in &mut self.decks {
-            let Some(profile) = profile_of(self.profiles, deck.device_type) else {
+            let Some(profile) = shown_profile(self.profiles, deck) else {
                 continue;
             };
             if self.decks_off.contains(device) {
@@ -360,6 +444,8 @@ impl ProfileSupervisor {
             let target = on_foot_page(&self.rules, profile);
             mark_switched(deck, target);
             deck.resolved = None;
+            // This is the deck's one move for the launch.
+            deck.taken_back = self.context_at;
             plan.switches.push(Switch {
                 device: device.clone(),
                 profile: target.0,
@@ -374,13 +460,16 @@ impl ProfileSupervisor {
         if context.flags.freezes() {
             return None;
         }
-        self.seen = Some(*context);
+        let before = self.seen.replace(*context);
         let resolution = self.rules.resolve(context);
+        if before.map(|before| self.rules.resolve(&before)) != Some(resolution) {
+            self.context_at = Some(now);
+        }
         let mut decision = Decision::default();
 
         for (device, deck) in &mut self.decks {
             let switching = self.enabled && !self.decks_off.contains(device);
-            let Some(profile) = profile_of(self.profiles, deck.device_type) else {
+            let Some(profile) = shown_profile(self.profiles, deck) else {
                 if switching && !deck.warned {
                     deck.warned = true;
                     decision.warnings.push(format!(
@@ -419,6 +508,11 @@ impl ProfileSupervisor {
             };
             let changed = deck.resolved != Some(resolved);
             deck.resolved = Some(resolved);
+            if self.visible_only && !deck.is_showing(now) {
+                // Another profile's deck is left alone; it catches up when it shows this one.
+                deck.force |= changed;
+                continue;
+            }
             let returning = self.manual == ManualMode::Return
                 && deck.manual.is_some_and(|since| {
                     now.saturating_duration_since(since) >= self.manual_return
@@ -445,11 +539,19 @@ impl ProfileSupervisor {
     }
 }
 
-fn entry_page(rules: &SwitchRules, profile: &DeckProfile, deck: &Deck) -> Target {
-    match deck.resolved {
-        Some(Some((name, page))) if name == profile.name => (name, page),
-        _ => on_foot_page(rules, profile),
+impl Deck {
+    /// Whether the deck shows one of this plugin's profiles, or is between two pages of one.
+    fn is_showing(&self, now: Instant) -> bool {
+        self.placements > 0
+            || self
+                .left
+                .is_some_and(|left| now.saturating_duration_since(left) < PAGE_GAP)
     }
+}
+
+fn entry_page(rules: &SwitchRules, profile: &DeckProfile, seen: Option<&GameContext>) -> Target {
+    seen.and_then(|context| resolve_on(profile, rules.resolve(context)).0.flatten())
+        .unwrap_or_else(|| on_foot_page(rules, profile))
 }
 
 fn on_foot_page(rules: &SwitchRules, profile: &DeckProfile) -> Target {
@@ -490,7 +592,7 @@ pub enum NavTarget {
     Next,
 }
 
-/// The page a deck shows within its StarDeck profile.
+/// The page a deck shows within its Mark Deck profile.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PageView {
     pub profile: &'static str,
@@ -506,7 +608,7 @@ impl ProfileSupervisor {
         self.decks
             .iter()
             .filter_map(|(device, deck)| {
-                let profile = profile_of(self.profiles, deck.device_type)?;
+                let profile = shown_profile(self.profiles, deck)?;
                 let current = match deck.shown {
                     Some((name, page)) if name == profile.name => page,
                     _ => 0,
@@ -529,12 +631,26 @@ impl ProfileSupervisor {
         let Some(deck) = self.decks.get_mut(device) else {
             return PageNote::default();
         };
-        let Some(profile) = profile_of(profiles, deck.device_type) else {
+        let Some(profile) = named_profile(profiles, deck.device_type, &placed.profile) else {
             return PageNote::default();
         };
-        if placed.profile != profile.name {
-            return PageNote::default();
+        if deck
+            .active
+            .is_some_and(|active| active.name != profile.name)
+        {
+            // The other profile's keys are on their way out, and their page says nothing here.
+            deck.placements = 0;
+            deck.shown = None;
+            deck.resolved = None;
+            deck.manual = None;
         }
+        if self.visible_only && !deck.is_showing(now) {
+            // The player just opened this profile: it starts on the page that fits the moment.
+            deck.force = true;
+            deck.shown = None;
+        }
+        deck.active = Some(profile);
+        deck.left = None;
         deck.placements += 1;
         let page_changed = note_shown(deck, profile, placed.page, now);
         PageNote {
@@ -543,19 +659,24 @@ impl ProfileSupervisor {
         }
     }
 
-    /// Uncounts a placement from the deck's profile.
-    pub fn note_gone(&mut self, device: &str, placed: &PlacedPage) {
+    /// Uncounts a placement from the profile the deck shows.
+    pub fn note_gone(&mut self, device: &str, placed: &PlacedPage, now: Instant) {
         let Some(deck) = self.decks.get_mut(device) else {
             return;
         };
-        if profile_of(self.profiles, deck.device_type)
-            .is_some_and(|profile| placed.profile == profile.name)
+        if deck.placements > 0
+            && deck
+                .active
+                .is_some_and(|profile| placed.profile == profile.name)
         {
-            deck.placements = deck.placements.saturating_sub(1);
+            deck.placements -= 1;
+            if deck.placements == 0 {
+                deck.left = Some(now);
+            }
         }
     }
 
-    /// Moves `device` within its StarDeck profile, even to the page it shows; `None` when it has none.
+    /// Moves `device` within its Mark Deck profile, even to the page it shows; `None` when it has none.
     pub fn navigate(&mut self, device: &str, to: NavTarget, now: Instant) -> Option<Switch> {
         let view = *self.page_views().get(device)?;
         let count = u8::try_from(view.names.len())
@@ -655,7 +776,7 @@ mod tests {
     static TEST_PROFILES: &[DeckProfile] = &[
         DeckProfile {
             id: "full",
-            name: "StarDeck Full",
+            name: "Mark Deck Full",
             device_type: 12,
             pages: &[
                 "Flight",
@@ -674,30 +795,39 @@ mod tests {
         },
         DeckProfile {
             id: "small",
-            name: "StarDeck Small",
+            name: "Mark Deck Small",
             device_type: 7,
             pages: &["Flight", "On Foot", "Mining"],
             labels: &["PILOT", "SELF", "MINE"],
         },
         DeckProfile {
             id: "mid",
-            name: "StarDeck Mid",
+            name: "Mark Deck Mid",
             device_type: 0,
             pages: &["Flight", "Ship", "On Foot"],
             labels: &["PILOT", "SHIP", "SELF"],
         },
+        DeckProfile {
+            id: "twin",
+            name: "Mark Deck Twin",
+            device_type: 0,
+            pages: &["Flight", "On Foot"],
+            labels: &["PILOT", "SELF"],
+        },
     ];
 
-    const FLIGHT: Target = ("StarDeck Full", 0);
-    const SHIP: Target = ("StarDeck Full", 1);
-    const ON_FOOT: Target = ("StarDeck Full", 4);
-    const MINING: Target = ("StarDeck Full", 6);
-    const SALVAGE: Target = ("StarDeck Full", 7);
-    const SCANNING: Target = ("StarDeck Full", 8);
+    const FLIGHT: Target = ("Mark Deck Full", 0);
+    const SHIP: Target = ("Mark Deck Full", 1);
+    const ON_FOOT: Target = ("Mark Deck Full", 4);
+    const MINING: Target = ("Mark Deck Full", 6);
+    const SALVAGE: Target = ("Mark Deck Full", 7);
+    const SCANNING: Target = ("Mark Deck Full", 8);
 
     fn supervisor_with(decks: &[(&str, DeviceType)]) -> ProfileSupervisor {
         let mut supervisor = ProfileSupervisor {
             profiles: TEST_PROFILES,
+            visible_only: false,
+            on_launch: true,
             ..ProfileSupervisor::default()
         };
         supervisor.set_enabled(true);
@@ -812,7 +942,7 @@ mod tests {
 
     fn on_full(page: u8) -> PlacedPage {
         PlacedPage {
-            profile: "StarDeck Full".to_owned(),
+            profile: "Mark Deck Full".to_owned(),
             page,
         }
     }
@@ -820,7 +950,7 @@ mod tests {
     fn switch_for(device: &str) -> Switch {
         Switch {
             device: device.to_owned(),
-            profile: "StarDeck Galleon",
+            profile: "Mark III Galleon",
             page: 0,
         }
     }
@@ -951,7 +1081,7 @@ mod tests {
                 pilot(OperatorMode::Salvage),
             ],
         );
-        assert_eq!(targets(&decisions), vec![("StarDeck Small", 0)]);
+        assert_eq!(targets(&decisions), vec![("Mark Deck Small", 0)]);
         let missing: Vec<&String> = decisions
             .iter()
             .flat_map(|decision| &decision.missing_pages)
@@ -980,7 +1110,7 @@ mod tests {
         let mut supervisor = supervisor_with(&[(DECK_A, SMALL)]);
         supervisor.set_rules(cockpit());
         let decisions = observe_all(&mut supervisor, &[walking(), flying(), walking(), flying()]);
-        assert_eq!(targets(&decisions), vec![("StarDeck Small", 1)]);
+        assert_eq!(targets(&decisions), vec![("Mark Deck Small", 1)]);
         assert_eq!(warnings(&decisions), 1);
 
         supervisor.set_rules(SwitchRules::default());
@@ -1003,10 +1133,10 @@ mod tests {
         assert_eq!(
             targets(&decisions),
             vec![
-                ("StarDeck Mid", 2),
+                ("Mark Deck Mid", 2),
                 ON_FOOT,
-                ("StarDeck Mid", 1),
-                ("StarDeck Full", 2)
+                ("Mark Deck Mid", 1),
+                ("Mark Deck Full", 2)
             ]
         );
         assert!(missing(&decisions).is_empty(), "{:?}", missing(&decisions));
@@ -1016,7 +1146,7 @@ mod tests {
     fn gunner_on_a_deck_without_either_page_stays_put() {
         let mut supervisor = supervisor_with(&[(DECK_A, SMALL)]);
         let decisions = observe_all(&mut supervisor, &[walking(), gunner(), walking(), gunner()]);
-        assert_eq!(targets(&decisions), vec![("StarDeck Small", 1)]);
+        assert_eq!(targets(&decisions), vec![("Mark Deck Small", 1)]);
         let warned = missing(&decisions);
         assert_eq!(warned.len(), 2, "{warned:?}");
         assert!(
@@ -1151,7 +1281,7 @@ mod tests {
         assert!(walk(&mut supervisor, &[frozen]).is_empty());
         assert_eq!(
             walk(&mut supervisor, &[walking()]),
-            vec![("StarDeck Full", 5)]
+            vec![("Mark Deck Full", 5)]
         );
     }
 
@@ -1198,7 +1328,7 @@ mod tests {
         let mut supervisor = supervisor_with(&[(DECK_A, FULL), (DECK_B, SMALL)]);
         assert_eq!(
             walk(&mut supervisor, &[walking()]),
-            vec![ON_FOOT, ("StarDeck Small", 1)]
+            vec![ON_FOOT, ("Mark Deck Small", 1)]
         );
     }
 
@@ -1248,7 +1378,7 @@ mod tests {
             supervisor.install_switches(),
             vec![Switch {
                 device: DECK_A.to_owned(),
-                profile: "StarDeck Full",
+                profile: "Mark Deck Full",
                 page: 4,
             }],
             "on foot before any context; the deck with no profile is left"
@@ -1270,9 +1400,13 @@ mod tests {
     #[test]
     fn every_deck_profile_has_its_own_name_device_type_and_pages() {
         let names: BTreeSet<&str> = DECK_PROFILES.iter().map(|p| p.name).collect();
-        let types: BTreeSet<u32> = DECK_PROFILES.iter().map(|p| p.device_type).collect();
+        let shared: Vec<&str> = DECK_PROFILES
+            .iter()
+            .filter(|p| p.device_type == 0)
+            .map(|p| p.name)
+            .collect();
         assert_eq!(names.len(), DECK_PROFILES.len());
-        assert_eq!(types.len(), DECK_PROFILES.len());
+        assert_eq!(shared, ["Mark III", "Skynet"], "Mark III comes first");
         assert!(DECK_PROFILES
             .iter()
             .all(|profile| !profile.pages.is_empty()));
@@ -1446,15 +1580,15 @@ mod tests {
     #[test]
     fn a_placement_s_page_is_read_from_sd_profile_and_sd_page() {
         let galleon = |page| PlacedPage {
-            profile: "StarDeck Galleon".to_owned(),
+            profile: "Mark III Galleon".to_owned(),
             page,
         };
         assert_eq!(
-            placed_page(&serde_json::json!({ "sd_profile": "StarDeck Galleon", "sd_page": 3 })),
+            placed_page(&serde_json::json!({ "sd_profile": "Mark III Galleon", "sd_page": 3 })),
             Some(galleon(3))
         );
         assert_eq!(
-            placed_page(&serde_json::json!({ "sd_profile": "StarDeck Galleon", "sd_page": 900 })),
+            placed_page(&serde_json::json!({ "sd_profile": "Mark III Galleon", "sd_page": 900 })),
             None
         );
         assert_eq!(placed_page(&serde_json::json!({ "sd_page": 3 })), None);
@@ -1578,7 +1712,7 @@ mod tests {
         let switch = supervisor
             .navigate(DECK_A, NavTarget::Page(5), start)
             .expect("a press on the current page's tab still switches");
-        assert_eq!((switch.profile, switch.page), ("StarDeck Full", 5));
+        assert_eq!((switch.profile, switch.page), ("Mark Deck Full", 5));
         assert!(
             !supervisor
                 .note_page(DECK_A, &on_full(5), start)
@@ -1750,12 +1884,12 @@ mod tests {
     }
 
     #[test]
-    fn a_launch_leaves_a_deck_already_on_stardeck() {
+    fn a_launch_leaves_a_deck_already_on_markdeck() {
         let mut supervisor = launched(&[(DECK_A, FULL), (DECK_B, FULL)]);
         let _ = report(&mut supervisor, DECK_B, &on_full(1));
         let plan = supervisor.launch_switches();
         assert_eq!(launch_targets(&plan), vec![(DECK_A, ON_FOOT)]);
-        supervisor.note_gone(DECK_B, &on_full(1));
+        supervisor.note_gone(DECK_B, &on_full(1), Instant::now());
         assert_eq!(
             launch_targets(&supervisor.launch_switches()),
             vec![(DECK_A, ON_FOOT), (DECK_B, ON_FOOT)]
@@ -1802,8 +1936,8 @@ mod tests {
         assert_eq!(
             launch_targets(&plan),
             vec![
-                (DECK_A, ("StarDeck Small", 1)),
-                (DECK_B, ("StarDeck Mid", 2))
+                (DECK_A, ("Mark Deck Small", 1)),
+                (DECK_B, ("Mark Deck Mid", 2))
             ]
         );
         supervisor.set_rules(SwitchRules {
@@ -1847,13 +1981,13 @@ mod tests {
         assert_eq!(supervisor.decks[DECK_A].placements, 2);
         assert_eq!(supervisor.decks[DECK_B].placements, 0);
 
-        supervisor.note_gone(DECK_A, &on_full(1));
-        supervisor.note_gone(DECK_B, &foreign);
+        supervisor.note_gone(DECK_A, &on_full(1), Instant::now());
+        supervisor.note_gone(DECK_B, &foreign, Instant::now());
         assert_eq!(supervisor.decks[DECK_A].placements, 1);
-        supervisor.note_gone(DECK_A, &on_full(1));
-        supervisor.note_gone(DECK_A, &on_full(1));
+        supervisor.note_gone(DECK_A, &on_full(1), Instant::now());
+        supervisor.note_gone(DECK_A, &on_full(1), Instant::now());
         assert_eq!(supervisor.decks[DECK_A].placements, 0, "never below zero");
-        supervisor.note_gone("other", &on_full(1));
+        supervisor.note_gone("other", &on_full(1), Instant::now());
     }
 
     #[test]
@@ -1902,6 +2036,154 @@ mod tests {
                 .newly_installed
         );
         assert!(supervisor.take_installed_change());
+    }
+
+    fn visible(start: Instant, profile: &str, page: u8) -> ProfileSupervisor {
+        let mut supervisor = ProfileSupervisor {
+            profiles: TEST_PROFILES,
+            ..ProfileSupervisor::default()
+        };
+        supervisor.set_enabled(true);
+        supervisor.attach(DECK_A, MID);
+        supervisor.note_page(DECK_A, &on_profile(profile, page), start);
+        supervisor
+    }
+
+    fn on_profile(profile: &str, page: u8) -> PlacedPage {
+        PlacedPage {
+            profile: profile.to_owned(),
+            page,
+        }
+    }
+
+    const TWIN: &str = "Mark Deck Twin";
+    const MID_NAME: &str = "Mark Deck Mid";
+
+    fn millis(ms: u64) -> Duration {
+        Duration::from_millis(ms)
+    }
+
+    #[test]
+    fn a_deck_on_somebody_else_s_profile_is_never_moved() {
+        let start = Instant::now();
+        let mut supervisor = ProfileSupervisor {
+            profiles: TEST_PROFILES,
+            ..ProfileSupervisor::default()
+        };
+        supervisor.set_enabled(true);
+        supervisor.attach(DECK_A, MID);
+        for (second, context) in [walking(), flying(), walking()].iter().enumerate() {
+            let at = u64::try_from(second).expect("small") * 10;
+            assert!(after(&mut supervisor, context, start, at).is_empty());
+            assert!(supervisor
+                .take_back(start + Duration::from_secs(at + 1))
+                .is_empty());
+        }
+    }
+
+    #[test]
+    fn each_profile_of_one_deck_follows_the_game_within_itself() {
+        let start = Instant::now();
+        let mut supervisor = visible(start, TWIN, 0);
+        assert_eq!(
+            after(&mut supervisor, &walking(), start, 1),
+            vec![(TWIN, 1)]
+        );
+        assert_eq!(after(&mut supervisor, &flying(), start, 2), vec![(TWIN, 0)]);
+
+        // The player opens the other profile: its keys arrive before the old ones leave.
+        let at = start + Duration::from_secs(3);
+        supervisor.note_page(DECK_A, &on_profile(MID_NAME, 1), at);
+        supervisor.note_gone(DECK_A, &on_profile(TWIN, 0), at);
+        assert_eq!(
+            after(&mut supervisor, &flying(), start, 4),
+            vec![(MID_NAME, 0)]
+        );
+        assert_eq!(
+            after(&mut supervisor, &walking(), start, 5),
+            vec![(MID_NAME, 2)]
+        );
+    }
+
+    #[test]
+    fn a_freshly_opened_profile_goes_to_the_page_that_fits() {
+        let start = Instant::now();
+        let mut supervisor = visible(start, TWIN, 0);
+        assert!(after(&mut supervisor, &flying(), start, 1).is_empty());
+        supervisor.note_gone(
+            DECK_A,
+            &on_profile(TWIN, 0),
+            start + Duration::from_secs(60),
+        );
+        assert!(
+            after(&mut supervisor, &walking(), start, 120).is_empty(),
+            "elsewhere"
+        );
+        let back = start + Duration::from_secs(180);
+        supervisor.note_page(DECK_A, &on_profile(TWIN, 0), back);
+        assert_eq!(
+            after(&mut supervisor, &walking(), start, 181),
+            vec![(TWIN, 1)]
+        );
+    }
+
+    #[test]
+    fn a_deck_taken_away_as_the_context_changes_is_taken_back_once() {
+        let start = Instant::now();
+        let mut supervisor = visible(start, TWIN, 0);
+        let _ = after(&mut supervisor, &flying(), start, 1);
+        let boards = start + Duration::from_secs(10);
+        assert!(supervisor.observe(&walking(), boards).is_some());
+        supervisor.note_gone(DECK_A, &on_profile(TWIN, 0), boards + millis(100));
+        assert!(
+            supervisor.take_back(boards + millis(300)).is_empty(),
+            "settling"
+        );
+        let back = supervisor.take_back(boards + millis(600));
+        assert_eq!(back.len(), 1);
+        assert_eq!((back[0].profile, back[0].page), (TWIN, 1));
+        assert!(
+            supervisor.take_back(boards + millis(700)).is_empty(),
+            "once"
+        );
+    }
+
+    #[test]
+    fn a_page_turn_is_not_a_deck_taken_away() {
+        let start = Instant::now();
+        let mut supervisor = visible(start, TWIN, 0);
+        let boards = start + Duration::from_secs(10);
+        assert!(supervisor.observe(&walking(), boards).is_some());
+        supervisor.note_gone(DECK_A, &on_profile(TWIN, 0), boards + millis(50));
+        supervisor.note_page(DECK_A, &on_profile(TWIN, 1), boards + millis(60));
+        assert!(supervisor.take_back(boards + millis(900)).is_empty());
+    }
+
+    #[test]
+    fn a_player_who_leaves_in_a_quiet_moment_is_not_brought_back() {
+        let start = Instant::now();
+        let mut supervisor = visible(start, TWIN, 0);
+        let _ = after(&mut supervisor, &flying(), start, 1);
+        supervisor.note_gone(
+            DECK_A,
+            &on_profile(TWIN, 0),
+            start + Duration::from_secs(20),
+        );
+        for second in 21..40 {
+            let at = start + Duration::from_secs(second);
+            assert!(after(&mut supervisor, &flying(), start, second).is_empty());
+            assert!(supervisor.take_back(at).is_empty());
+        }
+    }
+
+    #[test]
+    fn a_game_start_that_moves_the_deck_away_is_undone() {
+        let start = Instant::now();
+        let mut supervisor = visible(start, TWIN, 0);
+        let launch = start + Duration::from_secs(5);
+        supervisor.note_launch(launch);
+        supervisor.note_gone(DECK_A, &on_profile(TWIN, 0), launch + millis(200));
+        assert_eq!(supervisor.take_back(launch + millis(700)).len(), 1);
     }
 
     #[test]

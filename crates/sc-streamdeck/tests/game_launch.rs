@@ -25,6 +25,7 @@ fn settings(addr: &str) -> Value {
         "log_level": "debug",
         "auto_profile_switch": true,
         "passphrase_from_game": false,
+        "profile_on_launch": true,
     })
 }
 
@@ -89,7 +90,7 @@ async fn a_launch_switches_an_installed_deck_and_not_an_unknown_one() {
     let unknown: Vec<&str> = seen
         .iter()
         .filter_map(log_line)
-        .filter(|line| line.contains("has not shown StarDeck yet"))
+        .filter(|line| line.contains("has not shown Mark Deck yet"))
         .collect();
     assert_eq!(unknown.len(), 1, "{unknown:?}");
     assert!(unknown[0].contains(DEVICE_B));
@@ -293,7 +294,7 @@ async fn a_reattached_deck_counts_its_keys_afresh() {
     let seen = app.collect_for(Duration::from_millis(800)).await;
     assert!(
         switches(&seen).is_empty(),
-        "the deck still shows StarDeck: {:?}",
+        "the deck still shows Mark Deck: {:?}",
         switches(&seen)
     );
 
@@ -353,7 +354,7 @@ struct GameRoot {
 
 impl GameRoot {
     fn new(name: &str) -> Self {
-        let dir = std::env::temp_dir().join(format!("stardeck-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("markdeck-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(Self::profile_dir(&dir)).expect("create the fake profile folder");
         Self { dir, generation: 0 }

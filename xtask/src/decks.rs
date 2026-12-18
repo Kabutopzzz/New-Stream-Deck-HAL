@@ -9,7 +9,7 @@ use serde::Deserialize;
 pub const PROFILES_DIR: &str = "profiles";
 
 /// Page names in bundle order: the only names auto-switching matches.
-pub const PAGE_ORDER: [&str; 9] = [
+pub const PAGE_ORDER: [&str; 10] = [
     "Flight",
     "Ship",
     "Ship Weapons",
@@ -19,6 +19,7 @@ pub const PAGE_ORDER: [&str; 9] = [
     "Mining",
     "Salvage",
     "Scanning",
+    "Favorites",
 ];
 
 // A Stream Deck profile holds at most 10 pages.
@@ -122,6 +123,9 @@ pub struct Key {
     pub also: Vec<String>,
     #[serde(default)]
     pub label: Option<String>,
+    /// The bundled sound a `sound` key plays: `clap` or `boom`.
+    #[serde(default)]
+    pub sound: Option<String>,
     #[serde(default)]
     pub settings: toml::Table,
 }
@@ -136,6 +140,8 @@ pub enum KeyKind {
     Status,
     Page,
     Folder,
+    /// Plays a sound through the app's own Soundboard.
+    Sound,
 }
 
 impl KeyKind {
@@ -159,7 +165,7 @@ impl KeyKind {
             KeyKind::Annunciator => Some("annunciator"),
             KeyKind::Status => Some("status"),
             KeyKind::Page => Some("page-nav"),
-            KeyKind::Folder => None,
+            KeyKind::Folder | KeyKind::Sound => None,
         }
     }
 }
@@ -539,6 +545,12 @@ fn key_shape(key: &Key) -> Result<()> {
         (Some(KeyKind::Page), None) if key.target.is_none() => bail!("a page key needs a `target`"),
         (Some(KeyKind::Folder), None) if key.target.is_none() => {
             bail!("a folder key needs a `target`")
+        }
+        (Some(KeyKind::Sound), None) if key.sound.is_none() => {
+            bail!("a sound key needs a `sound`")
+        }
+        (Some(KeyKind::Sound), None) if !key.settings.is_empty() => {
+            bail!("a sound key is the app's own action and takes no `settings`")
         }
         (Some(KeyKind::Folder), None) if !key.also.is_empty() => {
             bail!("a folder key takes no `also`")

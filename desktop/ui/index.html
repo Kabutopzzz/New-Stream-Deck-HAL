@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mark Deck</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header id="bar">
+  <nav id="tabs" aria-label="Pages"></nav>
+  <span id="status" role="status"><i></i><b></b></span>
+  <button id="b-edit" type="button">Edit</button>
+  <button id="b-window" type="button" aria-haspopup="true">Screen</button>
+  <button id="b-settings" type="button" aria-haspopup="true">Settings</button>
+</header>
+<main id="stage"><div id="grid"></div></main>
+<button id="peek" type="button" aria-label="Show the menu bar">&#8801;</button>
+<div id="veil" aria-hidden="true"></div>
+<div id="banner" role="alert" hidden></div>
+<aside id="panel" hidden></aside>
+<div id="menu" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script src="/tiles.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

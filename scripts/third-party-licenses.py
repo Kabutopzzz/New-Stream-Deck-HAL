@@ -4,7 +4,7 @@
 #
 # SPDX-License-Identifier: LicenseRef-StarCitizen-Developer-Terms
 
-"""Writes THIRD_PARTY_LICENSES.md and THIRD_PARTY_NOTICES.txt for the StarDeck plugin binary.
+"""Writes THIRD_PARTY_LICENSES.md and THIRD_PARTY_NOTICES.txt for the Mark Deck plugin binary.
 
 Adapted from the same script in the Star Citizen SDK.
 
@@ -229,7 +229,7 @@ def fallback_text(package: dict, rust: list[dict]) -> str | None:
 def write_notices(texts: dict[str, tuple[str, list[str]]]) -> None:
     rule = "=" * 78
     out = [
-        "THIRD-PARTY NOTICES FOR THE STARDECK PLUGIN (sc-streamdeck.exe)",
+        "THIRD-PARTY NOTICES FOR THE MARK DECK PLUGIN (sc-streamdeck.exe)",
         "",
         "The plugin binary contains the third-party components below.",
         "Each block lists the components, then the license or notice text that they ship.",
@@ -247,7 +247,7 @@ def write_table(rust: list[dict], npm: list[dict]) -> None:
     out = [
         "# Third-party licenses",
         "",
-        "The StarDeck plugin binary, `sc-streamdeck.exe`, contains the",
+        "The Mark Deck plugin binary, `sc-streamdeck.exe`, contains the",
         "third-party Rust crates in this file. The list comes from `Cargo.lock`.",
         "Build and test dependencies are not in the executable and are not in",
         "this list.",

@@ -45,11 +45,6 @@ fn slots_of(page: &Page, kind: KeyKind) -> Vec<(u32, u32)> {
 
 #[test]
 fn every_deck_has_the_pages_the_brief_gives_it() {
-    let seven_pages = || {
-        vec![
-            "Flight", "Ship", "On Foot", "Social", "Mining", "Salvage", "Scanning",
-        ]
-    };
     let expected: BTreeMap<&str, Vec<&str>> = BTreeMap::from([
         (
             "plus",
@@ -83,12 +78,13 @@ fn every_deck_has_the_pages_the_brief_gives_it() {
                 "Scanning",
             ],
         ),
-        ("mk2", seven_pages()),
+        ("mk2", with_favorites()),
+        ("skynet", seven_pages()),
         ("galleon", seven_pages()),
         ("virtual", seven_pages()),
         ("mini", seven_pages()),
         ("neo", seven_pages()),
-        ("mobile", seven_pages()),
+        ("mobile", with_favorites()),
     ]);
     let decks = decks();
     let found: BTreeMap<&str, Vec<&str>> = decks
@@ -125,6 +121,18 @@ fn dials_one_to_three_are_pilot_nav_and_mission_on_every_page() {
     }
 }
 
+fn seven_pages() -> Vec<&'static str> {
+    vec![
+        "Flight", "Ship", "On Foot", "Social", "Mining", "Salvage", "Scanning",
+    ]
+}
+
+fn with_favorites() -> Vec<&'static str> {
+    let mut pages = seven_pages();
+    pages.push("Favorites");
+    pages
+}
+
 #[test]
 fn status_keeps_one_slot_on_every_page() {
     for deck in &decks() {
@@ -133,6 +141,10 @@ fn status_keeps_one_slot_on_every_page() {
             .iter()
             .map(|page| slots_of(page, KeyKind::Status))
             .collect();
+        if deck.device.id == "skynet" {
+            // Its co-pilot key takes that slot and shows the connection too.
+            continue;
+        }
         if deck.device.id == "plus" {
             assert!(
                 slots.iter().all(Vec::is_empty),
@@ -177,6 +189,25 @@ fn the_page_key_keeps_one_slot_on_every_page() {
             .iter()
             .map(|page| slots_of(page, KeyKind::Page))
             .collect();
+        if id == "skynet" {
+            // Holding the co-pilot key turns the page, so every page needs one.
+            assert!(deck.pages.iter().all(|page| page
+                .key
+                .iter()
+                .any(|key| key.action.as_deref() == Some("copilot"))));
+            continue;
+        }
+        if ["mk2", "mobile"].contains(&id) {
+            assert!(
+                deck.pages
+                    .iter()
+                    .filter(|page| !["Flight", "Favorites"].contains(&page.name.as_str()))
+                    .all(|page| !slots_of(page, KeyKind::Page).is_empty()),
+                "{}: every side page has a page key out of it",
+                deck.name
+            );
+            continue;
+        }
         if NO_PAGE_KEYS.contains(&id) {
             assert!(
                 slots.iter().all(Vec::is_empty),
@@ -196,7 +227,7 @@ fn the_page_key_keeps_one_slot_on_every_page() {
     }
     assert_eq!(
         checked,
-        BTreeSet::from(["plus-xl", "xl", "mk2", "galleon", "virtual", "mini", "mobile"])
+        BTreeSet::from(["plus-xl", "xl", "galleon", "virtual", "mini"])
     );
 }
 

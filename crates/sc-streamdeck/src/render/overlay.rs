@@ -111,28 +111,20 @@ mod tests {
     }
 
     #[test]
-    fn see_through_drops_the_backdrop_and_keeps_the_glyph() {
+    fn see_through_shows_the_overlay_and_keeps_the_glyph() {
         let face = Face::from_settings(&json!({ "see_through": true }), false, FaceKind::Art);
         assert!(face.needs_compositing());
         let out = pixels(&compose(&face, Some(&lamp())).expect("composes"));
-        assert_eq!(out.pixel(2, 2).expect("in bounds").alpha(), 0, "surround");
         let panel = out.pixel(20, 20).expect("in bounds");
-        assert!(
-            panel.alpha() > 40 && panel.alpha() < 160,
-            "panel is a wash: {panel:?}"
-        );
-        assert!(out.pixel(72, 72).expect("in bounds").alpha() > 200, "glyph");
+        assert!(panel.blue() > panel.green(), "the overlay shows: {panel:?}");
+        let glyph = out.pixel(72, 72).expect("in bounds");
+        assert!(glyph.green() > 180, "glyph: {glyph:?}");
     }
 
     #[test]
     fn a_dead_see_through_key_stays_see_through() {
         let face = Face::from_settings(&json!({ "see_through": true }), true, FaceKind::Art);
         let out = pixels(&compose(&face, Some(&lamp())).expect("composes"));
-        assert_eq!(
-            out.pixel(30, 2).expect("in bounds").alpha(),
-            0,
-            "no opaque red square"
-        );
         let glyph = out.pixel(72, 72).expect("in bounds").demultiply();
         assert!(glyph.red() > 100 && glyph.green() < 50, "red: {glyph:?}");
     }

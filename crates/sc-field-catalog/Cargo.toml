@@ -6,7 +6,7 @@ rust-version.workspace = true
 publish.workspace = true
 license-file.workspace = true
 repository.workspace = true
-description = "Display definitions for Star Citizen telemetry fields (fields.toml): labels, units, limits, accessors and a formatter, shared by the Telemetry Viewer and StarDeck."
+description = "Display definitions for Star Citizen telemetry fields (fields.toml): labels, units, limits, accessors and a formatter, shared by the Telemetry Viewer and Mark Deck."
 
 [dependencies]
 sc-telemetry-proto.workspace = true

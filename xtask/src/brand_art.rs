@@ -11,12 +11,12 @@ const FRAME: f32 = 4.0;
 const BADGE_WIDTH: f32 = 96.0;
 const BARE_BADGE_WIDTH: f32 = 136.0;
 
-const FACE: &str = "#0a1220";
-const ACCENT: &str = "#3d9df2";
+const FACE: &str = "#120820";
+const ACCENT: &str = "#a45cff";
 // The Absent role's default: the plugin's offline Game key.
-const OFFLINE: &str = "#4f6378";
+const OFFLINE: &str = "#7c6a98";
 
-const BADGE: &str = "tools/brand/stardeck_emblem.svg";
+const BADGE: &str = "tools/brand/mark_emblem.svg";
 
 struct Tile {
     path: &'static str,

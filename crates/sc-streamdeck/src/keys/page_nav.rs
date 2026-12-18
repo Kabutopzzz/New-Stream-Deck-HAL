@@ -1,4 +1,4 @@
-//! The Profile Navigation key: moves its deck between the pages of a StarDeck profile.
+//! The Profile Navigation key: moves its deck between the pages of a Mark Deck profile.
 
 use serde_json::Value as Json;
 
@@ -495,7 +495,7 @@ mod tests {
     use serde_json::json;
 
     const VIEW: PageView = PageView {
-        profile: "StarDeck Plus",
+        profile: "Mark III Plus",
         current: 1,
         names: &["Flight", "Combat", "On Foot"],
     };

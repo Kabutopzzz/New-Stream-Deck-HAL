@@ -1,3 +1,10 @@
+Mark Deck (Mark III and Skynet), an unofficial fork of StarDeck 1.0.1
+Changes by Kabutopz, 2026. README.md lists them.
+This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space
+Industries or Cloud Imperium Games.
+
+The notice of the original work follows.
+
 StarDeck
 Copyright Cloud Imperium Games
 
@@ -6,8 +13,7 @@ The Star Citizen Developer Terms and Licence in LICENSE covers this product.
 
 These files are not covered by that licence. See tools/sc-icons/LICENSE.md:
 - tools/sc-icons/: Star Citizen UI icons and ship makers' logos.
-- tools/brand/stardeck_emblem.svg and com.cloudimperiumgames.stardeck.sdPlugin/imgs/: StarDeck
-  brand art.
+- com.kabutopz.markdeck.sdPlugin/imgs/: key art drawn from those icons.
 - crates/sc-streamdeck/assets/fonts/CIGGEOCON.otf: a Cloud Imperium Games font.
 
 Third-party fonts in crates/sc-streamdeck/assets/fonts/:

@@ -124,24 +124,21 @@ fn every_schema_type_matches_the_reader_s_sample() {
 /// Readers that parse the option as their own default: `none` for the gauge look, `glass` for the
 /// settings table's dial reader, though these dials default to Phosphor in the Property Inspector.
 const READS_LIKE_UNSET: &[(&str, &str, &str)] = &[
-    ("com.cloudimperiumgames.stardeck.gauge", "visual", "none"),
+    ("com.kabutopz.markdeck.copilot", "cp_show", "hal"),
+    ("com.kabutopz.markdeck.gauge", "visual", "none"),
     (
-        "com.cloudimperiumgames.stardeck.encoder-navigation",
+        "com.kabutopz.markdeck.encoder-navigation",
+        "instr_style",
+        "glass",
+    ),
+    ("com.kabutopz.markdeck.encoder-game", "instr_style", "glass"),
+    (
+        "com.kabutopz.markdeck.encoder-mission",
         "instr_style",
         "glass",
     ),
     (
-        "com.cloudimperiumgames.stardeck.encoder-game",
-        "instr_style",
-        "glass",
-    ),
-    (
-        "com.cloudimperiumgames.stardeck.encoder-mission",
-        "instr_style",
-        "glass",
-    ),
-    (
-        "com.cloudimperiumgames.stardeck.encoder-pilot",
+        "com.kabutopz.markdeck.encoder-pilot",
         "instr_style",
         "glass",
     ),

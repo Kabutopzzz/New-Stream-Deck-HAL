@@ -80,7 +80,7 @@ fn the_colour_control_behaves() {
 
 /// Pickers in pi.html: 63 before the theme, 4 for the Ship Status key and dial, 2 for
 /// navigation, 3 for gauge zones; the Theme rows and the intro glow are `data-global`.
-const COLOUR_CONTROLS: usize = 72;
+const COLOUR_CONTROLS: usize = 74;
 
 fn colour_controls(html: &str) -> Vec<&str> {
     html.split("<span data-colour ")
@@ -154,9 +154,10 @@ const CALL_SITE_DEFAULTS: &[(&str, &str)] = &[
     ("nav_color", "role:accent"),
     ("navd_spool_color", "role:caution"),
     ("nk_color", "role:accent"),
-    ("off_color", "#2c3e55"),
+    ("off_color", "#e0243f"),
     ("om_color", "role:accent"),
-    ("on_color", "role:accent"),
+    ("on_color", "role:ready"),
+    ("cp_color", "role:accent"),
     ("pl_color", "role:accent"),
     ("qt_active_color", "role:active"),
     ("qt_align_color", "role:caution"),

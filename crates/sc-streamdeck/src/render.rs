@@ -1,6 +1,7 @@
 //! Key rendering: SVG templates sent to the app as SVG, or rasterised here to PNG.
 
 pub mod art;
+pub mod backdrop;
 pub mod fit;
 pub mod font;
 pub mod gauge;
@@ -34,7 +35,7 @@ use crate::keys::ActionKind;
 /// The @2x key size; everything is authored at this scale and the app downsamples for @1x.
 pub const KEY_SIZE: u32 = 144;
 
-pub const BASE_FILL: &str = "#0a1220";
+pub const BASE_FILL: &str = "#120820";
 pub const WARN_FILL: &str = "#f0a020";
 
 #[derive(Clone, Copy)]
@@ -142,6 +143,7 @@ pub fn output_path(kind: &ActionKind) -> Option<OutputPath> {
         | ActionKind::FlightInstrument
         | ActionKind::Status
         | ActionKind::Pilot
+        | ActionKind::Copilot
         | ActionKind::ShipStatus
         | ActionKind::Navigation => Some(OutputPath::Png),
 
@@ -206,7 +208,17 @@ impl Document {
         veil: Option<stale::Veil>,
         dead: bool,
     ) -> Result<ImageSource, RenderError> {
-        let mut pixmap = self.rasterise_layers(layers)?;
+        let panel = backdrop::Backdrop::current().pixmap();
+        let tinted = layers.iter().any(|layer| layer.tint);
+        let dressed: Vec<Layer<'_>> = panel
+            .map(|panel| Layer {
+                tint: tinted,
+                ..Layer::opaque(panel)
+            })
+            .into_iter()
+            .chain(layers.iter().copied())
+            .collect();
+        let mut pixmap = self.rasterise_layers(&dressed)?;
         if dead {
             tint_dead(&mut pixmap);
             let mut frame = svg::Svg::new();

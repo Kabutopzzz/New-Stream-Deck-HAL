@@ -52,9 +52,9 @@ impl Schemas {
 
 #[derive(Debug, thiserror::Error)]
 pub enum AssistantError {
-    #[error("StarDeck has no action {0}")]
+    #[error("Mark Deck has no action {0}")]
     UnknownAction(String),
-    #[error("StarDeck has no method {0}")]
+    #[error("Mark Deck has no method {0}")]
     UnknownMethod(String),
     #[error("{0}")]
     InvalidArguments(String),
@@ -79,7 +79,7 @@ fn deck_ids() -> Vec<&'static str> {
 fn list_pages_method() -> Value {
     json!({
         "name": LIST_PAGES,
-        "description": "Lists the pages of StarDeck's profile for one Stream Deck model, to set a page tab's nav_page. Use the model of the deck the key is on.",
+        "description": "Lists the pages of Mark Deck's profile for one Stream Deck model, to set a page tab's nav_page. Use the model of the deck the key is on.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -107,7 +107,7 @@ pub fn configuration_context(
     let entry = schemas.by_action.get(&short).ok_or_else(unknown)?;
     let schema = entry.as_ref().map_err(|_| {
         AssistantError::Internal(format!(
-            "StarDeck's description of {short} is missing; reinstall the plugin"
+            "Mark Deck's description of {short} is missing; reinstall the plugin"
         ))
     })?;
     let methods = if short.eq_ignore_ascii_case(&PAGE_NAV[ACTION_PREFIX.len()..]) {
@@ -207,7 +207,7 @@ mod tests {
 
     #[test]
     fn a_missing_schema_file_is_32603_and_is_reported_once() {
-        let dir = std::env::temp_dir().join(format!("stardeck-assistant-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("markdeck-assistant-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("assistant")).expect("scratch dir");
         std::fs::copy(

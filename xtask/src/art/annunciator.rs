@@ -16,17 +16,17 @@ const FRAME: i32 = 8;
 const PAD: i32 = 12;
 const EDGE: i32 = SIZE as i32 - 1;
 
-const GLASS: [u8; 3] = [5, 8, 16];
-const TEXT_MUTED: [u8; 3] = [77, 88, 104];
-const NOMINAL: [u8; 3] = [0, 238, 188];
+const GLASS: [u8; 3] = [16, 7, 32];
+const TEXT_MUTED: [u8; 3] = [118, 98, 150];
+const NOMINAL: [u8; 3] = [74, 222, 128];
 const CAUTION: [u8; 3] = [240, 180, 48];
 const WARNING: [u8; 3] = [239, 68, 66];
-const NOMINAL_GLOW: [u8; 3] = [0, 212, 170];
+const NOMINAL_GLOW: [u8; 3] = [34, 197, 94];
 const CAUTION_GLOW: [u8; 3] = [224, 165, 38];
 const WARNING_GLOW: [u8; 3] = [218, 54, 51];
 const WARNING_HOT: [u8; 3] = [255, 72, 68];
-const BORDER_IDLE: [u8; 3] = [140, 155, 170];
-const BORDER_DARK: [u8; 3] = [139, 148, 158];
+const BORDER_IDLE: [u8; 3] = [145, 110, 200];
+const BORDER_DARK: [u8; 3] = [145, 110, 200];
 
 /// The viewer's border alphas read too faint on a key across a room.
 const BORDER_BOOST: f64 = 2.4;

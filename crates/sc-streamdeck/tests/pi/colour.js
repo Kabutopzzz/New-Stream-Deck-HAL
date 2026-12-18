@@ -17,7 +17,7 @@ if (!dir) {
   throw new Error('usage: node colour.js <propertyinspector dir>');
 }
 
-const TRIGGER = 'com.cloudimperiumgames.stardeck.trigger';
+const TRIGGER = 'com.kabutopz.markdeck.trigger';
 
 function buildDocument() {
   const root = new Element('#document');
@@ -45,7 +45,7 @@ function buildDocument() {
     element('span', 'on-colour', {
       'data-colour': '',
       'data-setting': 'on_color',
-      'data-default': 'role:accent',
+      'data-default': 'role:ready',
       'data-default-switch': 'role:ready',
     })
   );
@@ -159,19 +159,19 @@ const tests = {
   default_names_the_page_role() {
     const pi = open({ icon_role: 'mode' });
     assert.strictEqual(pi.labels(pi.icon())[0], 'Default (Mode)');
-    assert.strictEqual(pi.icon().swatch.style.background, '#9b7cf2');
+    assert.strictEqual(pi.icon().swatch.style.background, '#d46bff');
     const plain = open({});
     assert.strictEqual(plain.labels(plain.icon())[0], 'Default (Accent)');
     assert.strictEqual(plain.labels(plain.label())[0], 'Default (Label)');
-    assert.strictEqual(plain.label().swatch.style.background, '#8fb3d9');
+    assert.strictEqual(plain.label().swatch.style.background, '#c9b0f5');
   },
 
   danger_role_names_the_default() {
     const pi = open({ icon_role: 'danger' });
     assert.strictEqual(pi.labels(pi.icon())[0], 'Default (Danger)');
-    assert.strictEqual(pi.icon().swatch.style.background, '#ff4136');
+    assert.strictEqual(pi.icon().swatch.style.background, '#ff3348');
     pi.choose(pi.icon(), 'custom');
-    assert.strictEqual(pi.saved().icon_color, '#ff4136');
+    assert.strictEqual(pi.saved().icon_color, '#ff3348');
   },
 
   three_digit_hex_opens_as_custom() {
@@ -214,11 +214,11 @@ const tests = {
 
   a_switch_toggle_defaults_on_to_ready() {
     const plain = open({});
-    assert.strictEqual(plain.labels(plain.on())[0], 'Default (Accent)');
-    assert.strictEqual(plain.on().swatch.style.background, '#3d9df2');
+    assert.strictEqual(plain.labels(plain.on())[0], 'Default (Ready)');
+    assert.strictEqual(plain.on().swatch.style.background, '#3ddc6b');
     const switched = open({ toggle_style: 'switch' });
     assert.strictEqual(switched.labels(switched.on())[0], 'Default (Ready)');
-    assert.strictEqual(switched.on().swatch.style.background, '#4cd96a');
+    assert.strictEqual(switched.on().swatch.style.background, '#3ddc6b');
   },
 
   custom_stores_hex_and_shows_the_picker() {
@@ -226,7 +226,7 @@ const tests = {
     pi.choose(pi.icon(), 'custom');
     assert.strictEqual(pi.icon().picker.hidden, false);
     assert.strictEqual(pi.labels(pi.icon()).pop(), 'Custom');
-    assert.strictEqual(pi.saved().icon_color, '#3d9df2');
+    assert.strictEqual(pi.saved().icon_color, '#a45cff');
     pi.pick(pi.icon(), '#ff8800');
     assert.strictEqual(pi.saved().icon_color, '#ff8800');
     assert.strictEqual(pi.icon().picker.hidden, false);

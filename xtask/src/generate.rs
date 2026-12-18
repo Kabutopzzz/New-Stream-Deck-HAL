@@ -88,7 +88,7 @@ pub fn run_selected(out_dir: &Path, with_profiles: bool) -> Result<()> {
                 archives
                     .entry(archive.to_owned())
                     .or_default()
-                    .push((inside.to_owned(), output.contents.into_bytes()));
+                    .push((inside.to_owned(), for_this_pc(output.contents).into_bytes()));
             }
             continue;
         }
@@ -126,6 +126,21 @@ pub fn run_selected(out_dir: &Path, with_profiles: bool) -> Result<()> {
     check_layouts(&bundle)?;
     check_annunciator_art(&bundle)?;
     check_action_art(&bundle)
+}
+
+/// Puts this PC's plugin folder and sound device into a sound key. A profile needs absolute paths,
+/// so only a package made on the PC it is for can play its sounds at once.
+fn for_this_pc(contents: String) -> String {
+    let (Ok(folder), Ok(output)) = (
+        std::env::var("MARKDECK_PLUGIN_FOLDER"),
+        std::env::var("MARKDECK_AUDIO_OUTPUT"),
+    ) else {
+        return contents;
+    };
+    let escaped = |text: &str| text.replace('\\', "\\\\").replace('"', "\\\"");
+    contents
+        .replace(profiles::PLUGIN_FOLDER, &escaped(&folder))
+        .replace(profiles::AUDIO_OUTPUT, &escaped(&output))
 }
 
 fn pack(path: &Path, entries: &[(String, Vec<u8>)]) -> Result<()> {

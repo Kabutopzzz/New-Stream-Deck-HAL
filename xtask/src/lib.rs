@@ -19,6 +19,7 @@ pub mod pi_html;
 pub mod presets;
 pub mod presets_js;
 pub mod profiles;
+pub mod sound_art;
 
 use std::path::{Path, PathBuf};
 

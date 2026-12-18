@@ -17,7 +17,7 @@ if (!dir) {
   throw new Error('usage: node icons.js <propertyinspector dir>');
 }
 
-const GAUGE = 'com.cloudimperiumgames.stardeck.gauge';
+const GAUGE = 'com.kabutopz.markdeck.gauge';
 
 const STUB_ICONS = [
   { id: '3-ship/ship_status__ui_icon_vehicle_ship', group: 'Ship', name: 'Vehicle ship (ship status)' },

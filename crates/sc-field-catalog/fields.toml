@@ -1,4 +1,4 @@
-# fields.toml — the sole field registry for StarDeck, the Star Citizen Stream Deck plugin.
+# fields.toml — the sole field registry for Mark Deck, the Star Citizen Stream Deck plugin.
 #
 # Every value the plugin can display or mirror is one `[[field]]` entry here. `build.rs` in
 # `crates/sc-field-catalog` codegens this into a `&'static [FieldDef]`. Nothing else in the
@@ -56,7 +56,7 @@
 # A key's own thresholds replace them.
 #
 # Deliberately NOT in this catalog:
-#   - `EventsFrame` — consumed only by StarDeck's profile switching; no key type renders it.
+#   - `EventsFrame` — consumed only by Mark Deck's profile switching; no key type renders it.
 #   - `WeaponsFrame.preset_index` and `.settings.fallback_convergence_distance` — out of scope for v1.
 
 # =============================================================================
@@ -120,7 +120,7 @@ kind       = "Scalar"
 access     = "ReadOnly"
 precision  = 1
 transform  = { multiply = 3.6 }
-# StarDeck, not the viewer: quantum travel reads in the hundreds of millions of km/h, which
+# Mark Deck, not the viewer: quantum travel reads in the hundreds of millions of km/h, which
 # fills a key digit by digit. "1.25M" instead; 216 still reads "216".
 compact    = { style = "SiSuffix" }
 
@@ -460,6 +460,7 @@ kind       = "Ratio01"
 access     = "ReadOnly"
 precision  = 0
 transform  = { multiply = 100 }
+low        = { warning = 50, danger = 25, critical = 10 }
 
 [[field]]
 id         = "shields"
@@ -471,6 +472,7 @@ kind       = "Ratio01"
 access     = "ReadOnly"
 precision  = 0
 transform  = { multiply = 100 }
+low        = { warning = 50, danger = 25, critical = 10 }
 
 # `shields.faces[]` is repeated, in Front, Back, Left, Right order, with 1, 2 or 4 entries by
 # shield layout. Each face is its own extractor; a face the ship does not have reads as no data.
@@ -863,7 +865,7 @@ precision  = 1
 low        = { warning = 50, danger = 25, critical = 10 }
 
 [[field]]
-# StarDeck, not the viewer: the game sends blood oxygen as 0..1, which read "1.0" at full.
+# Mark Deck, not the viewer: the game sends blood oxygen as 0..1, which read "1.0" at full.
 # Shown as a percentage instead. The bar still fills from current / max, so it is unchanged.
 id         = "oxygen"
 path       = "actor.vitals.oxygen"
@@ -918,6 +920,7 @@ unit       = "BPM"
 kind       = "Scalar"
 access     = "ReadOnly"
 precision  = 0
+high       = { warning = 120, danger = 150, critical = 180 }
 
 # modules/environment.ts:73 — toFixed(2) + " G"
 [[field]]

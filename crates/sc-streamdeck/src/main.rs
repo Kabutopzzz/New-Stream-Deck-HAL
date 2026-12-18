@@ -11,6 +11,7 @@ use tokio::sync::mpsc::{channel, unbounded_channel};
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let (args, extras) = PluginArgs::from_args_reporting_extras(std::env::args().skip(1))?;
+    sc_streamdeck::render::backdrop::Backdrop::warm();
     let (sink, events) = sd_protocol::connect(&args).await?;
 
     let (out, queue) = unbounded_channel();

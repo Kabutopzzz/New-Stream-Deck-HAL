@@ -13,7 +13,7 @@ const WHITE: &str = "#ffffff";
 enum Art {
     /// A `tools/sc-icons` glyph, made tintable.
     Glyph(&'static str),
-    /// The brand badge, `tools/brand/stardeck_emblem.svg`.
+    /// The brand badge, `tools/brand/mark_emblem.svg`.
     Emblem,
     /// Line art in a 20 px box: white strokes on no fill.
     Drawn(&'static str),
@@ -24,7 +24,7 @@ const INSTRUMENT: &str =
 const MODE: &str = r#"<path d="M10 3L17 7L10 11L3 7Z"/><path d="M3 10.5L10 14.5L17 10.5"/>"#;
 
 /// Each manifest action's icon.
-const ICONS: [(&str, Art); 22] = [
+const ICONS: [(&str, Art); 23] = [
     (
         "trigger",
         Art::Drawn(
@@ -65,6 +65,12 @@ const ICONS: [(&str, Art); 22] = [
         Art::Drawn(r#"<path d="M5 18V2.5M5 3.5H15L12.5 7L15 10.5H5"/>"#),
     ),
     ("flight-instrument", Art::Drawn(INSTRUMENT)),
+    (
+        "copilot",
+        Art::Drawn(
+            r#"<path d="M10 2.5L16.5 6.25V13.75L10 17.5L3.5 13.75V6.25Z"/><path d="M7 8.5V11.5M10 6.5V13.5M13 8.5V11.5"/>"#,
+        ),
+    ),
     (
         "pilot",
         Art::Glyph("2-player/emote_bored__icon_common_user.svg"),
@@ -143,7 +149,7 @@ fn compose(root: &Path, art: &Art) -> Result<String> {
             root,
             &format!("tools/sc-icons/{path}"),
         )?))?,
-        Art::Emblem => nested(&read(root, "tools/brand/stardeck_emblem.svg")?)?,
+        Art::Emblem => nested(&read(root, "tools/brand/mark_emblem.svg")?)?,
     };
     Ok(format!("{open}{body}</svg>"))
 }

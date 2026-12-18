@@ -75,7 +75,7 @@ let actionDrift = null;
 let registrationInfo = null;
 
 // The page names the generated profiles use, in their order. Kept valid JSON: a test parses it.
-const PAGE_NAMES = ["Flight", "Ship", "Ship Weapons", "Ship IFCS", "On Foot", "Social", "Mining", "Salvage", "Scanning"];
+const PAGE_NAMES = ["Flight", "Ship", "Ship Weapons", "Ship IFCS", "On Foot", "Social", "Mining", "Salvage", "Scanning", "Favorites"];
 
 // The Decks list's name for each device type the app reports. Kept valid JSON: a test parses it.
 const DECK_KINDS = {
@@ -108,7 +108,7 @@ const AUTO_SWITCH_DEFAULTS = {
   "profile_manual": "stay",
   "profile_manual_return": 30,
   "profile_decks_off": [],
-  "profile_on_launch": true
+  "profile_on_launch": false
 };
 
 // What Reset terrain warning writes: the plugin's default for every terrain key. Kept valid JSON: a test parses it.
@@ -121,18 +121,18 @@ const TERRAIN_DEFAULTS = {
 
 // What Reset theme writes: the plugin's default for every role. Kept valid JSON: a test parses it.
 const THEME_DEFAULTS = {
-  "theme_accent": "#3d9df2",
-  "theme_mode": "#9b7cf2",
-  "theme_danger": "#ff4136",
+  "theme_accent": "#a45cff",
+  "theme_mode": "#d46bff",
+  "theme_danger": "#ff3348",
   "theme_caution": "#d9a441",
   "theme_active": "#ffd01c",
-  "theme_ready": "#4cd96a",
-  "theme_charge": "#2fc4a8",
-  "theme_label": "#8fb3d9",
-  "theme_value": "#eaf4ff",
-  "theme_track": "#16263a",
-  "theme_face": "#0a1220",
-  "theme_absent": "#4f6378"
+  "theme_ready": "#3ddc6b",
+  "theme_charge": "#3fe0a0",
+  "theme_label": "#c9b0f5",
+  "theme_value": "#f6efff",
+  "theme_track": "#351c5e",
+  "theme_face": "#120820",
+  "theme_absent": "#7c6a98"
 };
 
 // The Stream Deck app calls this global with the same five arguments it passes the plugin binary.

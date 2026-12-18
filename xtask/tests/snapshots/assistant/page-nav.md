@@ -1,8 +1,8 @@
-Moves its deck between the pages of a StarDeck profile: a tab that opens one page and lights while that page shows, or a home, previous, next, cycle or current-page key.
+Moves its deck between the pages of a Mark Deck profile: a tab that opens one page and lights while that page shows, or a home, previous, next, cycle or current-page key.
 
 **Requires**
 
-Works without the game. Works only in StarDeck's own profiles: the Stream Deck app lets a plugin change pages only in profiles it ships.
+Works without the game. Works only in Mark Deck's own profiles: the Stream Deck app lets a plugin change pages only in profiles it ships.
 
 **Interaction**
 

@@ -11,17 +11,17 @@ use super::{art, Document, Layer, RenderError};
 use crate::keys::annunciator::{Phase, State};
 use crate::style::{Face, Rgb};
 
-const GLASS: Rgb = Rgb(5, 8, 16);
-const TEXT_MUTED: Rgb = Rgb(77, 88, 104);
-const NOMINAL: Rgb = Rgb(0, 238, 188);
+const GLASS: Rgb = Rgb(16, 7, 32);
+const TEXT_MUTED: Rgb = Rgb(118, 98, 150);
+const NOMINAL: Rgb = Rgb(74, 222, 128);
 const CAUTION: Rgb = Rgb(240, 180, 48);
 const WARNING: Rgb = Rgb(239, 68, 66);
-const NOMINAL_GLOW: Rgb = Rgb(0, 212, 170);
+const NOMINAL_GLOW: Rgb = Rgb(34, 197, 94);
 const CAUTION_GLOW: Rgb = Rgb(224, 165, 38);
 const WARNING_GLOW: Rgb = Rgb(218, 54, 51);
 const WARNING_HOT: Rgb = Rgb(255, 72, 68);
-const BORDER_IDLE: Rgb = Rgb(140, 155, 170);
-const BORDER_DARK: Rgb = Rgb(139, 148, 158);
+const BORDER_IDLE: Rgb = Rgb(145, 110, 200);
+const BORDER_DARK: Rgb = Rgb(145, 110, 200);
 // Boosts the CSS border alphas so the edge reads at 72 px.
 const BORDER_BOOST: f32 = 2.4;
 

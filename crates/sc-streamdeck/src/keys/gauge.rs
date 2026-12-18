@@ -11,7 +11,7 @@ use crate::render::gauge::{self, keys, Band, Gauge, GaugeStyle, Layout};
 use crate::render::stale::Veil;
 use crate::render::zones::Thresholds;
 use crate::render::{art, meter, Layer};
-use crate::style::{self, Face, FaceKind};
+use crate::style::{self, Face, FaceKind, Role};
 use crate::tick::{RenderContext, TICK};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -269,6 +269,9 @@ pub fn evaluate(key: &KeyInstance, ctx: &RenderContext<'_>) -> Option<Readout> {
     Some(readout)
 }
 
+/// The one yes-or-no reading that is good or bad news: it is green or red.
+const BREATHABLE: &str = "breathable";
+
 fn readout(
     def: &'static FieldDef,
     value: Option<Value<'_>>,
@@ -308,6 +311,12 @@ fn readout(
     let text = crate::number::NumberFormat::from_settings(settings)
         .format(def, value, |text| is_absent(def, text));
     let absent = is_absent(def, &text);
+    let mut style = style;
+    if def.id == BREATHABLE && !absent && style::text(settings, keys::VALUE_COLOR).is_none() {
+        let safe = matches!(value, Value::Bool(true));
+        style.value_color =
+            style::Theme::current().get(if safe { Role::Ready } else { Role::Danger });
+    }
 
     Readout {
         value: text,

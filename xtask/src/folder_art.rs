@@ -10,8 +10,8 @@ use crate::assets;
 
 const SIZE: u32 = 144;
 // The default theme's Face and Value roles, as a navigation tab draws them.
-const FACE: &str = "#0a1220";
-const VALUE: (u8, u8, u8) = (0xea, 0xf4, 0xff);
+const FACE: &str = "#120820";
+const VALUE: (u8, u8, u8) = (0xf6, 0xef, 0xff);
 const FONT: &str = "crates/sc-streamdeck/assets/fonts/SairaCondensed-SemiBold.ttf";
 const LABEL_WIDTH: f32 = 122.0;
 const LABEL_MAX: f32 = 30.0;
@@ -150,7 +150,7 @@ mod tests {
         assert_eq!(tile.pixel(1, 1).expect("on the tile").alpha(), 0);
         let face = tile.pixel(20, 60).expect("on the tile");
         assert_eq!(face.alpha(), 255);
-        assert_eq!((face.red(), face.green(), face.blue()), (0x0a, 0x12, 0x20));
+        assert_eq!((face.red(), face.green(), face.blue()), (0x12, 0x08, 0x20));
     }
 
     #[test]

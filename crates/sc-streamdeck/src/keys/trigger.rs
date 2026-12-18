@@ -436,10 +436,13 @@ impl TriggerDispatcher {
         }
 
         let beneath = icon_art(action);
-        let image = match overlay
-            .render(beneath.is_some())
-            .png_image(beneath.as_deref())
-        {
+        let image = match overlay.render(beneath.is_some()).png_image_over(
+            &beneath
+                .as_deref()
+                .map(crate::render::Layer::opaque)
+                .into_iter()
+                .collect::<Vec<_>>(),
+        ) {
             Ok(image) => image,
             Err(error) => {
                 debug_assert!(false, "the hold overlay failed to render: {error}");

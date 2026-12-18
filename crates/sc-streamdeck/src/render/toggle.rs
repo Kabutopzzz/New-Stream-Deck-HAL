@@ -152,15 +152,7 @@ impl ToggleStyle {
                 }),
             border_active_only: style::text(settings, keys::BORDER_WHEN) == Some("active"),
             border_moving_only: style::text(settings, keys::BORDER_WHEN) == Some("moving"),
-            on: style::color(
-                settings,
-                keys::ON_COLOR,
-                if switch {
-                    Shade::Role(Role::Ready)
-                } else {
-                    Shade::Role(Role::Accent)
-                },
-            ),
+            on: style::color(settings, keys::ON_COLOR, Shade::Role(Role::Ready)),
             off: style::color(settings, keys::OFF_COLOR, Shade::Fixed(palette::OFF)),
             moving: style::color(settings, keys::TRANSIENT_COLOR, Shade::Role(Role::Caution)),
             unknown: style::color(settings, keys::UNKNOWN_COLOR, Shade::Role(Role::Absent)),

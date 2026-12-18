@@ -5,9 +5,9 @@ use serde::Serialize;
 
 use crate::catalog::Catalog;
 
-pub const PLUGIN_UUID: &str = "com.cloudimperiumgames.stardeck";
+pub const PLUGIN_UUID: &str = "com.kabutopz.markdeck";
 
-pub const PLUGIN_NAME: &str = "StarDeck";
+pub const PLUGIN_NAME: &str = "Mark Deck";
 
 pub const GAME_EXES: &[&str] = &["StarCitizen.exe", "StarCitizenDev.exe"];
 
@@ -173,6 +173,16 @@ const KEY_TYPES: &[KeyType] = &[
         encoder: None,
     },
     KeyType {
+        id: "copilot",
+        name: "HAL Co-pilot",
+        tooltip: "Watches your ship and your vitals, says what matters most, and warns before it is too late.",
+        controller: Controller::Keypad,
+        states: SINGLE_SLOT,
+        multi_action: false,
+        show_title: false,
+        encoder: None,
+    },
+    KeyType {
         id: "pilot",
         name: "Pilot",
         tooltip: "Your CrimeStat as the game's emblem, or your name with it; an armistice badge where weapons are locked.",
@@ -195,7 +205,7 @@ const KEY_TYPES: &[KeyType] = &[
     KeyType {
         id: "page-nav",
         name: "Profile Navigation",
-        tooltip: "Move between the pages of a StarDeck profile: a tab, home, next, previous or a page key.",
+        tooltip: "Move between the pages of a Mark Deck profile: a tab, home, next, previous or a page key.",
         controller: Controller::Keypad,
         states: SINGLE_SLOT,
         multi_action: false,
@@ -480,9 +490,10 @@ pub fn build(_catalog: &Catalog, declarations: &[crate::profiles::Declaration]) 
     let manifest = Manifest {
         name: PLUGIN_NAME.to_string(),
         version: version(),
-        author: "Cloud Imperium Games".to_string(),
+        author: "Kabutopz (unofficial fork)".to_string(),
         uuid: PLUGIN_UUID.to_string(),
-        description: "Ship telemetry and action triggers for Star Citizen. \
+        description: "Ship telemetry, action triggers and a co-pilot for Star Citizen. \
+                      Unofficial and independent; not endorsed by Cloud Imperium Games. \
                       Requires the in-game telemetry service to be enabled."
             .to_string(),
         icon: "imgs/plugin".to_string(),

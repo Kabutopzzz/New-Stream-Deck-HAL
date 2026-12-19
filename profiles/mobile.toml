@@ -149,7 +149,7 @@ key = [
   { at = "4,2", kind = "status" },
 ]
 
-# The eighth tab: one flying page with the readings, sounds and calls used most.
+# The eighth tab: one flying page with the readings and calls used most.
 [[page]]
 name = "Favorites"
 label = "FAVES"
@@ -160,8 +160,8 @@ key = [
   { at = "3,0", kind = "gauge", field = "hull" },
   { at = "4,0", action = "master-mode", settings = { mm_press = "nav_scm" } },
   { at = "0,1", action = "flight-instrument", settings = { fi_metric = "density" } },
-  { at = "1,1", kind = "sound", sound = "clap" },
-  { at = "2,1", kind = "sound", sound = "boom" },
+  { at = "1,1", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch", switch_look = "indicator" } },
+  { at = "2,1", kind = "state-toggle", field = "lights", settings = { toggle_style = "switch", switch_look = "indicator" } },
   { at = "3,1", action = "mission" },
   { at = "4,1", action = "quantum-drive" },
   { at = "0,2", kind = "trigger", game_action = "v_atc_request" },

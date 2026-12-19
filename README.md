@@ -1,5 +1,41 @@
 # Mark Deck: Mark III and Skynet
 
+## How to install the Stream Deck profile
+
+**1. Download these two files:**
+
+- **[Mark-Deck.streamDeckPlugin](https://github.com/Kabutopzzz/New-Stream-Deck-HAL/raw/main/downloads/Mark-Deck.streamDeckPlugin)**: makes the keys work
+- **[Skynet.streamDeckProfile](https://github.com/Kabutopzzz/New-Stream-Deck-HAL/raw/main/downloads/Skynet.streamDeckProfile)**: the profile
+  (or the classic layout, **[Mark-III.streamDeckProfile](https://github.com/Kabutopzzz/New-Stream-Deck-HAL/raw/main/downloads/Mark-III.streamDeckProfile)**)
+
+**2. Double-click `Mark-Deck.streamDeckPlugin`** and choose **Install** in the Stream Deck app. This
+normally adds the Skynet and Mark III profiles too.
+
+**3. Pick Skynet or Mark III** in the profile list at the top of the Stream Deck app. If they aren't
+there, double-click the profile file you downloaded. The copy the plugin adds is the better one to
+use, because it changes pages by itself as you play.
+
+**4. Turn on live data in Star Citizen.** Close the game, open `user.cfg` in your game folder (next to
+the `Bin64` folder; make the file if there isn't one), add these two lines, and start the game:
+
+```
+server.game.telemetry.enabled = 1
+server.game.telemetry.trigger.actions.enabled = 1
+```
+
+You need Windows 10 or 11, the Stream Deck app 7.1 or later, and a 15-key Stream Deck for these two
+layouts.
+
+## Want it on your monitor instead? Here's the exe
+
+**[Mark-Deck-Desktop.exe](https://github.com/Kabutopzzz/New-Stream-Deck-HAL/raw/main/downloads/Mark-Deck-Desktop.exe)**: optional. The same
+readings and buttons in a window you can resize, for a second monitor or a touchscreen. No Stream
+Deck needed. Double-click it to run it; nothing gets installed. Windows may warn that it doesn't
+know the file, because it isn't signed: choose **More info > Run anyway** if you trust it. Step 4
+applies to it too.
+
+## What it is
+
 An unofficial, free Stream Deck plugin for Star Citizen, with two profiles for a 15-key Stream Deck:
 
 - **Mark III**: the whole classic layout under a purple glass overlay.
@@ -30,8 +66,6 @@ game: an action is sent only when the player presses a key.
   result with `--install` to copy it to your programs and make shortcuts. It keeps its layout in
   `%APPDATA%\Mark Deck`, talks only to the game's local service, and sends an action only when a tile
   is pressed.
-- Sound keys in profiles, through the Stream Deck app's own Soundboard. The two sound files are not in
-  this repository: put your own in `com.kabutopz.markdeck.sdPlugin/sounds/` before you build.
 - The profile does not open by itself when the game starts; a setting turns that on.
 
 ## Requirements
@@ -257,7 +291,7 @@ game for the actions it accepts (`ListTriggerableActions`) and uses that list.
 - **Limits:** Mark Deck shows only what the game sends, and only while the telemetry service is
   on. Keyboard shortcut keys work on Windows only. Profiles for decks other than the Stream
   Deck + aren't tested on hardware.
-- **Support:** report problems in the [issue tracker](https://github.com/cig-oss/sc-stardeck-plugin/issues).
+- **Support:** report problems in the [issue tracker](https://github.com/Kabutopzzz/New-Stream-Deck-HAL/issues).
   Don't post your passphrase or other private details in an issue. For privacy questions, see
   the [RSI Privacy Policy](https://robertsspaceindustries.com/privacy) or contact RSI Support.
 - **Security:** report vulnerabilities privately, as [SECURITY.md](SECURITY.md) describes.

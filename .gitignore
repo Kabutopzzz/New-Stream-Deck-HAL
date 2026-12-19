@@ -29,3 +29,6 @@ __pycache__/
 Thumbs.db
 *.swp
 *~
+
+# The files people download from README.md
+!downloads/*.streamDeckProfile

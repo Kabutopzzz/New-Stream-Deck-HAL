@@ -15,7 +15,6 @@ const t = (kind, x, y, w, h, more = {}) => ({ id: fresh(), kind, x, y, w, h, ...
 const read = (field, x, y, w, h, more) => t('reading', x, y, w, h, { field, ...more });
 const act = (action, x, y, w = 1, h = 1, more) => t('button', x, y, w, h, { press: { do: 'action', action }, ...more });
 const flip = (field, x, y, w = 1, h = 1) => t('switch', x, y, w, h, { field });
-const noise = (sound, x, y) => t('sound', x, y, 1, 1, { press: { do: 'sound', sound } });
 const goTo = (page, x, y) => t('page', x, y, 1, 1, { press: { do: 'page', page } });
 
 function starterPages() {
@@ -30,7 +29,7 @@ function starterPages() {
       read('heading', 2, 2, 2, 1), read('alt', 4, 2, 1, 1), read('atmo_density', 5, 2, 1, 1),
       read('health', 0, 3, 3, 1), read('location', 3, 3, 2, 1), t('mission', 5, 3, 3, 1),
       read('master_mode', 0, 4, 1, 1, { press: { do: 'action', action: 'v_master_mode_cycle' } }),
-      flip('gear', 1, 4), flip('lights', 2, 4), noise('boom', 3, 4), noise('clap', 4, 4), t('voice', 5, 4, 1, 1), goTo('ship', 6, 4), goTo('foot', 7, 4),
+      flip('gear', 1, 4), flip('lights', 2, 4), act('v_atc_request', 3, 4), act('v_invoke_ping', 4, 4), t('voice', 5, 4, 1, 1), goTo('ship', 6, 4), goTo('foot', 7, 4),
     ] },
     { id: 'ship', name: 'Ship', when: '', cols: 8, rows: 5, tiles: [
       flip('pwr_all', 0, 0, 2, 1), flip('pwr_shields', 2, 0, 2, 1), flip('pwr_engines', 4, 0, 2, 1), flip('pwr_weapons', 6, 0, 2, 1),
@@ -43,19 +42,19 @@ function starterPages() {
       read('health', 0, 0, 5, 1), t('hal', 5, 0, 3, 1),
       read('heart_rate', 0, 1, 3, 2), read('oxygen', 3, 1, 2, 2, { visual: 'ring' }), read('breathable', 5, 1, 1, 1), read('ext_temp', 6, 1, 1, 1), read('ambient_radiation', 7, 1, 1, 1), read('location', 5, 2, 3, 1),
       read('hunger', 0, 3, 2, 1), read('thirst', 2, 3, 2, 1), read('uec', 4, 3, 2, 1), read('crime_stat', 6, 3, 1, 1), t('voice', 7, 3, 1, 1),
-      act('mobiglas', 0, 4), act('v_starmap', 1, 4), act('toggle_flashlight', 2, 4), act('toggleEquipHelmet', 3, 4), noise('boom', 4, 4), noise('clap', 5, 4), act('visor_wipe', 6, 4), goTo('flight', 7, 4),
+      act('mobiglas', 0, 4), act('v_starmap', 1, 4), act('toggle_flashlight', 2, 4), act('toggleEquipHelmet', 3, 4), act('emote_wave', 4, 4), act('emote_salute', 5, 4), act('visor_wipe', 6, 4), goTo('flight', 7, 4),
     ] },
     work('mining', 'Mining', 'mining', [
       t('shields', 0, 1, 2, 2), act('v_toggle_mining_laser_type', 2, 1, 2, 1), act('v_mining_use_consumable1', 4, 1), act('v_mining_use_consumable2', 5, 1), act('v_mining_use_consumable3', 6, 1), act('v_jettison_volatile_cargo', 7, 1),
-      read('speed', 2, 2, 3, 1, { visual: 'graph' }), read('radar_alt', 5, 2, 3, 1), t('mission', 0, 3, 4, 1), read('location', 4, 3, 4, 1), act('v_set_mining_mode', 2, 4), act('v_invoke_ping', 3, 4), noise('boom', 4, 4),
+      read('speed', 2, 2, 3, 1, { visual: 'graph' }), read('radar_alt', 5, 2, 3, 1), t('mission', 0, 3, 4, 1), read('location', 4, 3, 4, 1), act('v_set_mining_mode', 2, 4), act('v_invoke_ping', 3, 4), act('v_atc_request', 4, 4),
     ]),
     work('salvage', 'Salvage', 'salvage', [
       t('shields', 0, 1, 2, 2), act('v_salvage_focus_left', 2, 1), act('v_salvage_focus_all_heads', 3, 1), act('v_salvage_focus_right', 4, 1), act('v_salvage_decrease_beam_spacing', 5, 1), act('v_salvage_increase_beam_spacing', 6, 1), act('v_salvage_toggle_beam_spacing_axis', 7, 1),
-      act('v_salvage_focus_fracture', 2, 2, 2, 1), act('v_salvage_focus_disintegrate', 4, 2, 2, 1), act('v_salvage_toggle_gimbal_mode', 6, 2, 2, 1), t('mission', 0, 3, 4, 1), read('location', 4, 3, 4, 1), act('v_set_salvage_mode', 2, 4), act('v_invoke_ping', 3, 4), noise('boom', 4, 4),
+      act('v_salvage_focus_fracture', 2, 2, 2, 1), act('v_salvage_focus_disintegrate', 4, 2, 2, 1), act('v_salvage_toggle_gimbal_mode', 6, 2, 2, 1), t('mission', 0, 3, 4, 1), read('location', 4, 3, 4, 1), act('v_set_salvage_mode', 2, 4), act('v_invoke_ping', 3, 4), act('v_atc_request', 4, 4),
     ]),
     work('scanning', 'Scanning', 'scanning', [
       t('shields', 0, 1, 2, 2), act('v_invoke_ping', 2, 1, 2, 2), act('v_scanning_trigger_scan', 4, 1, 2, 2), read('heading', 6, 1, 2, 1), read('speed', 6, 2, 2, 1, { visual: 'graph' }),
-      t('mission', 0, 3, 4, 1), read('location', 4, 3, 4, 1), act('v_set_scan_mode', 2, 4), t('voice', 3, 4, 1, 1), noise('boom', 4, 4),
+      t('mission', 0, 3, 4, 1), read('location', 4, 3, 4, 1), act('v_set_scan_mode', 2, 4), t('voice', 3, 4, 1, 1), act('v_atc_request', 4, 4),
     ]),
   ];
 }
@@ -541,7 +540,7 @@ function grouped(list, groupOf, pair) {
 const fieldChoices = (only) => grouped(Object.values(deck.fields).filter(only), fieldGroup, (field) => [field.id, field.name]);
 const actionName = (action) => `${action.label}  (${action.name.replace(/^v_/, '').replaceAll('_', ' ')})`;
 const actionChoices = () => grouped(Object.values(deck.actions), (action) => action.category || 'Other', (action) => [action.name, actionName(action)]);
-const soundChoices = () => [['boom', 'Boom'], ['clap', 'Clap'], ...state.sounds.map((name) => [`own:${name}`, name])];
+const soundChoices = () => state.sounds.map((name) => [`own:${name}`, name]);
 
 function panel() {
   const box = $('panel');
@@ -598,7 +597,7 @@ function tilePanel(box, tile) {
   const setPress = (change) => { tile.press = { ...tile.press, do: does, ...change }; };
   bind(box, '#p-kind', (kind) => {
     tile.kind = kind;
-    const start = { button: { do: 'action' }, sound: { do: 'sound', sound: 'boom' }, page: { do: 'page' } }[kind];
+    const start = { button: { do: 'action' }, sound: { do: 'sound' }, page: { do: 'page' } }[kind];
     if (start || fixed || own) tile.press = start;
     if (kind === 'switch' && !deck.fields[tile.field]?.switch) tile.field = 'lights';
     if (kind === 'reading' && !tile.field) tile.field = 'health';
@@ -729,7 +728,7 @@ function pagePanel(box) {
 
 function addPanel(box) {
   const items = [
-    ['Special', ['shields', 'quantum', 'hal', 'voice', 'mission', 'sound', 'page'].map((kind) => ({ name: KIND_NAMES[kind], make: { kind, w: ['shields', 'quantum', 'hal', 'mission'].includes(kind) ? 2 : 1, h: ['shields', 'quantum'].includes(kind) ? 2 : 1, press: { sound: { do: 'sound', sound: 'boom' }, page: { do: 'page', page: state.pages[0].id } }[kind] } }))],
+    ['Special', ['shields', 'quantum', 'hal', 'voice', 'mission', 'sound', 'page'].map((kind) => ({ name: KIND_NAMES[kind], make: { kind, w: ['shields', 'quantum', 'hal', 'mission'].includes(kind) ? 2 : 1, h: ['shields', 'quantum'].includes(kind) ? 2 : 1, press: { sound: { do: 'sound' }, page: { do: 'page', page: state.pages[0].id } }[kind] } }))],
     ...Object.entries(fieldChoices((field) => field.switch)).map(([name, list]) => [`Switches: ${name}`, list.map(([field, label]) => ({ name: label, make: { kind: 'switch', field, w: 1, h: 1 } }))]),
     ...Object.entries(fieldChoices(() => true)).map(([name, list]) => [`Readings: ${name}`, list.map(([field, label]) => ({ name: label, make: { kind: 'reading', field, w: ['health', 'hull', 'shields'].includes(field) ? 3 : 1, h: 1 } }))]),
     ...Object.entries(actionChoices()).map(([name, list]) => [`Game buttons: ${name}`, list.map(([action, label]) => ({ name: label, make: { kind: 'button', w: 1, h: 1, press: { do: 'action', action } } }))]),

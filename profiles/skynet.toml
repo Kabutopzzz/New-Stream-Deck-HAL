@@ -19,8 +19,8 @@ key = [
   { at = "4,1", action = "flight-instrument", settings = { fi_metric = "density", fi_display = "graphic" } },
   { at = "0,2", action = "navigation" },
   { at = "1,2", action = "mission" },
-  { at = "2,2", kind = "sound", sound = "boom" },
-  { at = "3,2", kind = "sound", sound = "clap" },
+  { at = "2,2", kind = "state-toggle", field = "gear", settings = { toggle_style = "switch", switch_look = "indicator" } },
+  { at = "3,2", kind = "state-toggle", field = "lights", settings = { toggle_style = "switch", switch_look = "indicator" } },
   { at = "4,2", action = "copilot" },
 ]
 
@@ -61,8 +61,8 @@ key = [
   { at = "4,1", action = "pilot" },
   { at = "0,2", action = "navigation" },
   { at = "1,2", action = "mission" },
-  { at = "2,2", kind = "sound", sound = "boom" },
-  { at = "3,2", kind = "sound", sound = "clap" },
+  { at = "2,2", kind = "trigger", game_action = "mobiglas" },
+  { at = "3,2", kind = "trigger", game_action = "toggle_flashlight" },
   { at = "4,2", action = "copilot" },
 ]
 

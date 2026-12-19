@@ -107,14 +107,6 @@ fn serve(store: &Store, request: &Request<Vec<u8>>) -> Response<Cow<'static, [u8
             "application/json",
             engine::catalog().to_string().into_bytes().into(),
         )),
-        "/sound/boom" => Some((
-            "audio/mpeg",
-            include_bytes!("../../com.kabutopz.markdeck.sdPlugin/sounds/Vine Boom.mp3").into(),
-        )),
-        "/sound/clap" => Some((
-            "audio/mpeg",
-            include_bytes!("../../com.kabutopz.markdeck.sdPlugin/sounds/Applause.mp3").into(),
-        )),
         _ => path.strip_prefix("/own/").and_then(|name| {
             let bytes = store.sound(&percent_decoded(name))?;
             Some(("application/octet-stream", bytes.into()))

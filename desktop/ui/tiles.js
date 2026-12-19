@@ -337,15 +337,10 @@ function pageTile(tile, el, deck) {
   return { update() {} };
 }
 
-const ART = {
-  boom: '<svg viewBox="0 0 64 64"><path fill="#7a2bff" d="M32 0l6 13 14-9-3 16 15 2-12 11 12 11-15 2 3 16-14-9-6 11-6-11-14 9 3-16-15-2 12-11L0 22l15-2-3-16 14 9z"/><path fill="#ff5bd0" d="M32 13l4 8 9-4-2 9 9 3-8 5 6 8-10-1-2 9-6-7-7 6-1-9-10 0 6-8-8-5 9-3-2-9 9 4z"/></svg>',
-  clap: '<svg viewBox="0 0 64 64"><path fill="#7a2bff" d="M12 58L9 38l13-20c2-3 6-1 5 2l-4 9 12 6-3 23z"/><path fill="#c7a6ff" d="M30 60l-3-18 7-21c1-3 6-2 5 1l-1 9 11-13c2-3 6 0 4 3l3-1c3-1 4 3 2 5l-2 23-10 12z"/><path stroke="#ff7ad9" stroke-width="3" stroke-linecap="round" d="M28 10l-3-7M38 9l2-8M48 11l5-6" fill="none"/></svg>',
-};
-
 function sound(tile, el) {
   const face = el.querySelector('.face'), name = String(tile.press?.sound ?? '');
-  face.innerHTML = `<div class="ico${ART[name] ? ' raw' : ''}">${ART[name] || '<svg viewBox="0 0 64 64"><path d="M8 24h11l15-13v42L19 40H8zM41 22c7 6 7 14 0 20l-3-4c4-4 4-8 0-12z"/></svg>'}</div><div class="sub"></div>`;
-  putText(face, 'sub', tile.label || { boom: 'BOOM', clap: 'CLAP' }[name] || name.replace(/^own:|\.\w+$/g, '') || 'PICK A SOUND');
+  face.innerHTML = `<div class="ico"><svg viewBox="0 0 64 64"><path d="M8 24h11l15-13v42L19 40H8zM41 22c7 6 7 14 0 20l-3-4c4-4 4-8 0-12z"/></svg></div><div class="sub"></div>`;
+  putText(face, 'sub', tile.label || name.replace(/^own:|\.\w+$/g, '') || 'PICK A SOUND');
   return { update() {} };
 }
 
